@@ -1,70 +1,68 @@
 ---
 name: ai-tutorial-presenter-video
 description: >-
-  End-to-end turnkey workflow for producing studio-grade AI software tutorial videos with
-  an expressive photorealistic digital human presenter, Demucs-cleaned zero-shot voice cloning,
-  real Retina app capture, Remotion editorial motion graphics (3x fullscreen AR presenter rhythm +
-  fixed bottom-left circular PiP + sleek Circle-Follow Outro), and Muse direct viral pop-collage
-  covers. Use when creating automated software/AI tutorial videos, tech explainer videos, or
-  presenter-led product walkthroughs combining voice clone, Muse character IP & covers, Vidu
-  vidu-s2 Offline Avatar, CuaDriver + FFmpeg screen capture, and Remotion rendering.
+  一站式 AI 软件教程视频全自动生产流水线：融合真人感数字人出镜（Muse IP 定妆 + Vidu vidu-s2 稀疏节点离线数字人）、
+  Demucs 纯人声分离 + MLX Qwen3-TTS 零样本声音克隆、CuaDriver + FFmpeg 无弹窗 2x Retina 真实软件录屏、
+  Remotion 纸感杂志风动效编排（3 次全屏 AR 卡片节奏 + 固定左下圆框画中画 + 丝滑圆框点赞关注片尾），以及
+  Muse 直出 3:4 高点击率波普贴纸爆款封面。适用于制作自动化软件/AI 工具保姆级教程、科技科普讲解、口播+实操演示视频。
 ---
 
-# AI Tutorial Presenter Video Pipeline
+# AI 软件教程数字人视频生产流水线
 
-Turnkey 8-stage production runbook for creating high-retention, anti-AI-slop software tutorial videos (1080p 30fps) plus high-CTR viral covers combining:
-- **Audio-first timing**: Demucs (`htdemucs`) vocal isolation → MLX Qwen3-TTS zero-shot voice clone + polyphone & CJK-ASCII space hygiene + dual-mood BGM/SFX ducking
-- **Zero-popup real app capture**: `cua-driver` AX control + `ffmpeg avfoundation` 2x Retina window crop
-- **Expressive photorealistic digital human**: Locked Muse 3-view IP sheet → `16:9` studio desk hero portrait → **Vidu `vidu-s2` Offline Avatar** (~2.5–3.5 min for 90–145s one-shot continuous video with **sparse 3–4 beat anti-repetition timeline**)
-- **Editorial craft + reference choreography**: Warm paper editorial palette + **3x fullscreen presenter rhythm** (Opening AR floating cards → Fixed bottom-left circular PiP → Mid-hook fullscreen pop-back → Full-frame live demo with zoom/pan → **Sleek Circle-Follow Outro** with spin-morph `+ → ✓` & `点赞加关注` light-up, silent by default) + borderless outlined captions
-- **High-CTR Viral Covers**: Generated **directly via Muse (`muse4ai`)** anchored to the character's `reference_asset_id` (pop-collage comic sticker style with crisp 3D Chinese typography — beats CSS/system fonts)
+面向高完播率、拒绝廉价 AI 塑料感（anti-AI-slop）的 **8 阶段一站式成片与封面生产手册**（`1080p 30fps`）：
+
+- **音频先行的精准时间轴**：Meta Demucs (`htdemucs`) 干声分离 → Apple Silicon MLX Qwen3-TTS 零样本声音克隆 + 多音字纠偏 + 中英文空格自动清理 + 双情绪 BGM/侧链闪避混音
+- **无弹窗真机软件录屏**：`cua-driver` 辅助功能精准定位窗口 + `ffmpeg avfoundation` 2x Retina 无损裁剪（`30fps CFR`）
+- **自然灵动的真人感数字人**：Muse 真人比例 3 视图设定表 → `16:9` 书桌定妆照 → **Vidu `vidu-s2` 离线数字人**（90–145 秒一次连续出片，耗时 2.5–3.5 分钟，严格遵循 **80/20 稀疏 3–4 节点反重复动作规则**）
+- **杂志级视觉与高留存节奏**：暖纸质编辑部配色 + **3 次全屏出镜节奏**（开场全屏 AR 悬浮卡 → 固定左下角圆框画中画 → 干货/福利段全屏回切 → 全屏真机演示缩放平移 → **丝滑圆框关注片尾**：红 `+` 旋变白底红 `✓` + `点赞加关注` 扫光，默认静音）+ 无黑底描边字幕
+- **高点击率爆款封面**：直接用 **Muse (`muse4ai`) 绑定角色 `reference_asset_id` 直出** 3:4 波普漫画贴纸风封面（3D 粗描边中文大字 + 人物白边贴纸轮廓，彻底告别扁平难看的系统字体 CSS 拼图）
 
 ---
 
-## Quick Prerequisites Check (Run Once Before Starting)
+## 前置环境检查（开工前执行一次）
 
-Check existing tools before installing anything:
+遵循「先查后装」原则，确认已有工具直接复用：
 
 ```bash
 which ffmpeg ffprobe pnpm uv cua-driver
 ```
 
-| Tool / Service | Purpose | Auth / Location |
+| 工具 / 服务 | 用途 | 认证 / 位置 |
 | :--- | :--- | :--- |
-| `ffmpeg` / `ffprobe` | Audio polish, Retina capture, QA sheets | System PATH |
-| `uv` + `~/.venvs/common` or `uv run` | Python scripts (`mlx-audio`, `demucs`, `scipy`, `numpy`) | Local Apple Silicon |
-| `cua-driver` (`~/.local/bin/cua-driver`) | Exact AX window positioning & UI automation | macOS Accessibility |
-| `muse4ai` MCP | Generate locked IP 3-view sheet, 16:9 desk hero & 3:4 viral covers | MCP server `muse4ai` |
-| **Vidu API (`api.vidu.cn`)** | 1-shot 90–145s `vidu-s2` Offline Avatar (~1 credit/sec, ~2.5–3.5 min) | Env `VIDU_API_KEY` or `~/.config/vidu/api_key` |
-| `pnpm` + Remotion | Deterministic React video composition & render | System Chrome / Remotion |
+| `ffmpeg` / `ffprobe` | 音频母带处理、Retina 录屏裁剪、QA 抽帧质检 | 系统 PATH |
+| `uv` + `~/.venvs/common` 或 `uv run` | 运行 Python 脚本（`mlx-audio`、`demucs`、`scipy`、`numpy`） | 本机 Apple Silicon |
+| `cua-driver`（`~/.local/bin/cua-driver`） | macOS 辅助功能精准控制软件窗口尺寸与操作 | macOS 辅助功能权限 |
+| `muse4ai` MCP | 生成真人 IP 3 视图、16:9 书桌定妆照、3:4 爆款封面 | MCP 服务 `muse4ai` |
+| **Vidu API（`api.vidu.cn`）** | 90–145s 一次成片 `vidu-s2` 离线数字人（约 1 积分/秒，2.5–3.5 分钟） | 环境变量 `VIDU_API_KEY` 或 `~/.config/vidu/api_key` |
+| `pnpm` + Remotion | React 确定性视频合成与 1080p 渲染 | 系统 Chrome / Remotion |
 
 ---
 
-## 8-Stage Turnkey Workflow
+## 8 阶段全自动生产流程
 
-### Stage 0: Reference Teardown (When Imitating a Reference Video)
-Before writing code, extract **1fps opening frames (first 24s)** — sparse 16-frame sheets miss rapid intro fullscreen cuts!
+### 阶段 0：参考视频拆解（当需要复刻参考片节奏时）
+写代码前，先按 **1fps 抽取参考视频前 24 秒** —— 稀疏的整片 16 宫格会漏掉开场高频全屏切换镜头！
 ```bash
 ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:v 1 -q:v 2 ref_opening_24s.jpg
 ```
-Lock two explicit decisions with the user up front:
-1. **Color palette** (default: Warm Editorial Paper `#F6F1E7` / Ink `#181614` / Vermilion `#D94A2A` / Moss `#1F6B4E` — or dark tech).
-2. **Presenter choreography** (default: 3x fullscreen AR beats + fixed bottom-left circular PiP).
+开工前先和用户锁定两项核心视觉决策：
+1. **配色体系**（默认：暖纸编辑部风 `#F6F1E7` / 墨黑 `#181614` / 朱红 `#D94A2A` / 苔绿 `#1F6B4E`，或按需切换深色科技风）。
+2. **出镜编排**（默认：3 次全屏 AR 节点 + 固定左下圆框画中画 + 结尾圆框关注动效）。
 
 ---
 
-### Stage 1: Storyboard & Audio-First Master (`storyboard.json` → `master_audio.wav` + `timeline.json`)
-1. **Isolate clean dry vocals first (MANDATORY when cloning from screen recordings or Douyin/Bilibili clips!)**:
-   Screen-recorded clips almost always contain background piano/BGM or SFX that Qwen3-TTS will clone as ugly static noise into every single line! Separate pure vocals with Meta Demucs before cloning:
+### 阶段 1：分镜脚本与音频先行母带（`storyboard.json` → `master_audio.wav` + `timeline.json`）
+1. **克隆前先分离纯净干声（从录屏 / 抖音 / B 站提取参考音时必做！）**：
+   录屏片段几乎都带有钢琴 BGM 或转场音效，直接喂给 Qwen3-TTS 会把背景噪音克隆进每一句台词！先用 Meta Demucs 分离纯人声：
    ```bash
    uv run --with demucs --with soundfile --with torch --with torchaudio \
      python3 -m demucs --two-stems=vocals -n htdemucs ./voices/raw_clip.wav -o ./voices/demucs_out
    ```
-   Trim out any non-speaker SFX or second voices (`5–8s` pure single-speaker dry clip) and transcribe the exact `ref_text`.
-2. Draft `storyboard.json` following [storyboard.example.json](./templates/storyboard.example.json) with two moods:
-   - `"hook"` (`0:00–0:30` or opening act): punchy `1.08x` tempo, tight `0.07s` gaps, energetic 124 BPM bed.
-   - `"calm"` (tutorial body): unhurried `0.955x` tempo, `0.26s` breathing gaps, soft 92 BPM Rhodes bed.
-3. Run the incremental voice-clone & broadcast mixer:
+   截取 `5–8` 秒干净单人干声（剔除多余音效或第二人说话），并确保 `ref_text` 逐字准确。
+2. 参考 [storyboard.example.json](./templates/storyboard.example.json) 编写 `storyboard.json`，区分两种情绪节奏：
+   - `"hook"`（开场前 30 秒或黄金钩子段）：紧凑 `1.08x` 语速、`0.07s` 短停顿、活力 124 BPM 背景乐。
+   - `"calm"`（正文教学段）：从容 `0.955x` 语速、`0.26s` 呼吸气口、温暖 92 BPM Lo-Fi Rhodes 垫乐。
+3. 运行增量声音克隆与广播级混音脚本：
    ```bash
    uv run --with mlx-audio --with scipy --with numpy \
      python3 scripts/build_audio_tts.py \
@@ -72,45 +70,45 @@ Lock two explicit decisions with the user up front:
        --out-dir ./build \
        --remotion-dir ./remotion-course
    ```
-4. **Mandatory polyphone, pacing & subtitle hygiene** (built into [build_audio_tts.py](./scripts/build_audio_tts.py)):
-   - Keep display subtitles exact; map Chinese polyphones (`交差→交钗`, `一行代码→一航代码`, `重做→虫做`) in `TTS_PRONUNCIATION_MAP`.
-   - Automatically strips spaces between CJK and ASCII (`"学 AI 要"` → `"学AI要"`) in TTS input so Qwen3-TTS never inserts awkward pauses mid-phrase.
-   - Per-line SHA1 cache regenerates ONLY edited lines.
-   - Never split ASCII/English product names mid-word in captions.
-   - Full list of pitfalls: [audio-capture-pitfalls.md](./references/audio-capture-pitfalls.md).
+4. **必守配音与字幕规范**（已内置于 [build_audio_tts.py](./scripts/build_audio_tts.py)）：
+   - 字幕显示文字保持准确，多音字仅在 `TTS_PRONUNCIATION_MAP` 中映射给语音输入（如 `交差→交钗`、`一行代码→一航代码`、`重做→虫做`）。
+   - 自动剔除中文与英文/数字间的空格（`"学 AI 要"` → `"学AI要"`），防止 Qwen3-TTS 句中异常停顿。
+   - 单句 SHA1 增量缓存：修改某一句只重跑那 1 句（2 秒完成）。
+   - 英文产品名断行保护：绝不把 `WorkBuddy` 等英文词从中间截断。
+   - 完整避坑清单见 [audio-capture-pitfalls.md](./references/audio-capture-pitfalls.md)。
 
 ---
 
-### Stage 2: Real Desktop App Capture (`cua-driver` + `ffmpeg avfoundation`)
-Never use fake mockups when the real macOS app is available; never use ScreenCaptureKit APIs that trigger macOS recording popups.
-1. Standardize window frame (`1152×760` at `40,40`) via `cua-driver` and crop exact `2x` Retina pixels via `ffmpeg -f avfoundation` using [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py):
+### 阶段 2：真机桌面软件录屏（`cua-driver` + `ffmpeg avfoundation`）
+能录真实 macOS 软件就绝不用假 UI 占位图；禁用容易触发 macOS 录屏权限弹窗的 ScreenCaptureKit。
+1. 通过 [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py) 统一窗口尺寸（如 `1152×760` 置于 `40,40`），再用 `ffmpeg -f avfoundation` 精准裁剪 `2x` Retina 像素：
    ```bash
    python3 scripts/cua_ffmpeg_capture.py \
      --app "WorkBuddy" --x 40 --y 40 --w 1152 --h 760 \
      --duration 20 --out ./assets/app_live_cfr.mp4
    ```
-2. Trim/speed-ramp long waits into snappy `30fps CFR` clips (`-r 30 -pix_fmt yuv420p`) inside `remotion-course/public/`.
-3. **Privacy check**: Always mask personal account names/paths at bottom-left or title bars in Remotion.
+2. 将漫长的 AI 生成等待帧变速或跳剪为利落的 `30fps CFR` 素材（`-r 30 -pix_fmt yuv420p`）放入 `remotion-course/public/`。
+3. **隐私检查**：在 Remotion 层对侧边栏本机用户名、邮箱或本地路径做干净的编辑部样式遮挡。
 
 ---
 
-### Stage 3: Locked Photorealistic Presenter IP & Desk Hero Frame (Muse)
-1. **For a brand-new original IP**: Generate a **photorealistic 3-view character turnaround sheet** (`2048×1152`) first via `muse4ai` MCP (explicitly specifying *documentary real-human portrait photography, true 1:7 adult human proportions, NOT chibi/Q-version/cartoon*) and get user approval. Record its `asset_id` as the master identity anchor for all future desk heroes and covers.
-2. Generate **1 high-res `16:9` (`2048×1152`) waist-up studio desk hero portrait** (`assets/hero_firstframe.jpg`) anchored to the approved character `reference_asset_id`:
-   - **Framing rule**: Waist-up with **both hands resting visibly on a wooden desk**, neutral warm wall matching the editorial palette, camera at eye level, slight headroom above hair crown (`≥ 8%` top margin) for overhead AR arcs.
-   - Save the hero frame before generating motion so identity, lighting, and desk never drift.
+### 阶段 3：锁定真人感数字人 IP 与书桌定妆照（Muse）
+1. **全新原创 IP 先出 3 视图设定表**：通过 `muse4ai` MCP 生成一张 `2048×1152` 真人感三视图（正面 / 45° / 侧面），提示词务必明确 **纪实真人人像摄影、正常 1:7 成人头身比例、自然皮肤纹理、禁止 Q 版 / 大头娃娃 / 卡通化**。用户确认后记下 `asset_id` 作为后续所有定妆照和封面的唯一身份锚点。
+2. 绑定该 `reference_asset_id`，生成 **1 张高清 `16:9`（`2048×1152`）腰部以上书桌定妆首帧**（`assets/hero_firstframe.jpg`）：
+   - **构图铁律**：腰部以上取景，**双手自然放在木质书桌上**，背景暖色干净匹配编辑部配色，平视镜头，头顶（或头饰上方）留出 `≥ 8%` 安全空间给全屏 AR 弧线。
+   - 先锁死定妆照再做动态，确保全片五官、服饰、灯光零漂移。
 
 ---
 
-### Stage 4: Full-Length Synced Digital Human Video (Vidu `vidu-s2` Offline Avatar)
-Fast, 1-shot continuous generation (~2.5–3.5 min for 90–145s, ~1 credit/sec, zero loop seams — full API notes in [digital-human-providers.md](./references/digital-human-providers.md)):
+### 阶段 4：全片口型同步数字人生成（Vidu `vidu-s2` 离线数字人）
+高速一次成片（90–145 秒连续 720p 视频仅需 2.5–3.5 分钟，约 1 积分/秒，无循环接缝；完整 API 说明见 [digital-human-providers.md](./references/digital-human-providers.md)）：
 
-1. Author a **sparse 3–4 beat anti-repetition `vidu_timeline.json`** matching peak timestamps from `timeline.json` (template: [vidu_timeline.example.json](./templates/vidu_timeline.example.json)):
-   - **CRITICAL Anti-Repetition Rule**: **NEVER** assign long `time_range` spans (>5s) or fill 100% of the video! Long spans force `vidu-s2` to loop the same hand gesture mechanically.
-   - Leave **80–90% of the timeline blank** so Vidu drives natural, restrained head nods and breathing directly from the audio cadence, and place only **3–4 short 3-second accent beats** (opening hook, myth-buster/emphasis, giveaway pop-back, final sign-off wave).
-2. Run [vidu_avatar_generate.py](./scripts/vidu_avatar_generate.py):
+1. 对齐 `timeline.json` 关键情绪节点编写 **稀疏 3–4 节点反重复 `vidu_timeline.json`**（模板：[vidu_timeline.example.json](./templates/vidu_timeline.example.json)）：
+   - **反重复核心铁律**：**绝对禁止**拉长单个 `time_range`（>5 秒）或把整条视频填满动作！长区间会导致 `vidu-s2` 机械循环同一个手势。
+   - 保持 **80–90% 时间留白**，让 Vidu 根据语音韵律自然驱动轻微点头和呼吸微动，只在 3–4 个高潮点放 **3 秒短动作**（开场打招呼、破除误区摆手、送手册摊手、结尾微笑挥手）。
+2. 运行 [vidu_avatar_generate.py](./scripts/vidu_avatar_generate.py)：
    ```bash
-   export VIDU_API_KEY="vda_..." # or store once in ~/.config/vidu/api_key
+   export VIDU_API_KEY="vda_..." # 或一次性存入 ~/.config/vidu/api_key
    python3 scripts/vidu_avatar_generate.py \
      --image ./assets/hero_firstframe.jpg \
      --audio ./build/master_audio.wav \
@@ -118,57 +116,57 @@ Fast, 1-shot continuous generation (~2.5–3.5 min for 90–145s, ~1 credit/sec,
      --out ./output/presenter_vidu_full.mp4 \
      --remotion-public ./remotion-course/public/presenter_synced.mp4
    ```
-   - Uploads hero image + MP3 via `POST /tools/v2/files/uploads` (`ssupload`), submits `POST /ent/s_avatar/offline` at `720p`, polls to completion, and normalizes to exact `30fps CFR` muxed with 48kHz `master_audio.wav`.
+   - 自动通过 `POST /tools/v2/files/uploads`（`ssupload`）上传定妆照与 MP3，提交 `POST /ent/s_avatar/offline`（`720p`），轮询下载并无损封装为严格 `30fps CFR` + 48kHz `master_audio.wav`。
 
-**User Gate**: If generating a brand-new presenter look or voice for the first time, extract an 8-frame QA sheet via `qa_contact_sheet.py` and let the user preview the raw synced presenter video before running the final Remotion render.
-
----
-
-### Stage 5: Remotion Editorial Composition & Choreography
-Copy starter components from [templates/remotion-kit/](./templates/remotion-kit/) into `remotion-course/src/components/`:
-- [CraftPrimitives.tsx](./templates/remotion-kit/CraftPrimitives.tsx): Warm paper palette, `LineBoilDefs`, `PaperTexture`, `WashiTape`, `HandCircle`, `HandArrow`, `CelSparkBurst`, `LineIcon` (zero neon slop, zero static emojis).
-- [PresenterLayer.tsx](./templates/remotion-kit/PresenterLayer.tsx): Smooth spring morph between `fullscreen` (`1920×1080`), **fixed bottom-left `pip_circle` (`276×276`)**, and centered **`outro_circle` (`460×460`)** — never jumps corners.
-- [FullscreenAROverlay.tsx](./templates/remotion-kit/FullscreenAROverlay.tsx): Floating frosted glass left/right cards + 3D depth-faded overhead dotted arc + travelling beacon dot for **Opening (`0:00`)** and **Mid-Hook Pop-Back**.
-- [CircleFollowOutro.tsx](./templates/remotion-kit/CircleFollowOutro.tsx): Sleek viral **Circle-Follow Outro** — dark radial backdrop, presenter shrinks into centered white-rimmed live circle, red `+` spin-morphs into white/red `✓` with dual halo ripples + left-to-right **`点赞加关注`** illumination (**silent by default**, `playSound = false` — no clunky cursor arrows, stick sparks, or synthetic oscillator dings).
-
-Design rules (full spec in [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)):
-1. **3x Fullscreen + Circle-Follow Rhythm**: Fullscreen AR opening → Fixed bottom-left circle for concept/demo → Fullscreen AR pop-back on giveaway/trust beat → Fixed bottom-left circle for live demo → **Sleek Circle-Follow Outro** (`outro_circle` over last `4.5s`).
-2. **Zero PiP Collisions**: When zooming onto a bottom-left UI control, pan the zoomed stage toward center-right (`translate(+290px, -145px) scale(1.56)`) rather than moving the presenter circle.
-3. **Borderless Outlined Captions**: Bold white PingFang SC + `2.6px #181614` stroke (`paintOrder: "stroke fill"`) + soft drop shadow — never a heavy opaque black box.
+**用户确认闸口**：首次使用新形象或新克隆音色时，先用 `qa_contact_sheet.py` 抽 8 帧联系表并让用户抽看数字人毛片，确认自然后再渲染终版。
 
 ---
 
-### Stage 6: Fast Pre-Render Stills → Full Render → Mandatory Visual QA
-1. **Type-check & 5-second still check BEFORE full render**:
+### 阶段 5：Remotion 编辑部质感合成与镜头编排
+从 [templates/remotion-kit/](./templates/remotion-kit/) 复制核心组件到 `remotion-course/src/components/`：
+- [CraftPrimitives.tsx](./templates/remotion-kit/CraftPrimitives.tsx)：暖纸配色系统、`LineBoilDefs` 逐帧手绘微颤、`PaperTexture`、`WashiTape`、`HandCircle`、`HandArrow`、`CelSparkBurst`、`LineIcon`（杜绝霓虹光效与静态系统 Emoji）。
+- [PresenterLayer.tsx](./templates/remotion-kit/PresenterLayer.tsx)：在 `fullscreen`（`1920×1080`）、**固定左下角 `pip_circle`（`276×276`）** 与居中 **`outro_circle`（`460×460`）** 之间丝滑弹簧变形，绝不四角乱跳。
+- [FullscreenAROverlay.tsx](./templates/remotion-kit/FullscreenAROverlay.tsx)：左右磨砂玻璃悬浮卡片 + 脑后 3D 景深渐隐虚线弧 + 流动光点，用于 **开场钩子** 与 **中段福利回切**。
+- [CircleFollowOutro.tsx](./templates/remotion-kit/CircleFollowOutro.tsx)：爆款 **丝滑圆框关注片尾** —— 暗色径向背景、讲师缩入居中白边圆框、红色 `+` 旋缩放闪变为白底红 `✓` + 双层光晕扩散 + **`点赞加关注`** 从左到右点亮（**默认静音 `playSound = false`**，无笨重鼠标箭头、无杂乱放射线条、无廉价合成叮咚音）。
+
+设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
+1. **3 次全屏 + 圆框片尾节奏**：开场全屏 AR → 左下圆框讲原理/拆解 → 中段福利全屏 AR 回切 → 左下圆框真机实操演示 → **最后 4.5 秒圆框关注收尾**。
+2. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
+3. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
+
+---
+
+### 阶段 6：5 秒静帧预检 → 1080p 渲染 → 强制视觉质检
+1. **全片渲染前先做类型检查与 5 秒关键静帧抽查**：
    ```bash
    cd remotion-course && ./node_modules/.bin/tsc --noEmit
    ./node_modules/.bin/remotion still src/index.ts WorkBuddyCoursePresenter ../build/still_open.png --frame=65
    ./node_modules/.bin/remotion still src/index.ts WorkBuddyCoursePresenter ../build/still_popback.png --frame=765
    ```
-   Visually inspect stills with `read_file` to catch arc/head overlap, caption truncation, or PiP collisions in 5 seconds instead of 5 minutes.
-2. **Full 1080p render**:
+   用 `read_file` 肉眼检查静帧，5 秒即可排雷弧线挡头、字幕截断、卡片或圆框遮挡问题。
+2. **正式渲染 1080p 30fps 成片**：
    ```bash
    cd remotion-course && ./node_modules/.bin/remotion render src/index.ts WorkBuddyCoursePresenter ../output/final_video.mp4 --concurrency=6 --crf=18
    ```
-3. **Final QA contact sheet + loudness check**:
+3. **终版联系表与响度体检**：
    ```bash
    python3 scripts/qa_contact_sheet.py \
      --video ./output/final_video.mp4 \
      --out ./output/qa_final_sheet.jpg \
      --cols 4 --rows 3
    ```
-   Inspect `qa_final_sheet.jpg` via `read_file` and verify:
-   - Exact duration matches `timeline.json` (`±0.1s`), `1920×1080`, `30fps CFR`, `48kHz` stereo.
-   - `mean_volume` between `-19 dB` and `-12 dB`, `max_volume <= 0.0 dB`.
-   - Zero card/text/PiP overlaps across all 12 frames.
+   用 `read_file` 检查 `qa_final_sheet.jpg`，确认：
+   - 时长与 `timeline.json` 一致（误差 `±0.1s`），规格 `1920×1080`、`30fps CFR`、`48kHz` 立体声。
+   - 平均响度 `mean_volume` 位于 `-19 dB` 至 `-12 dB`，峰值 `max_volume <= 0.0 dB` 无削波。
+   - 12 宫格全程无字幕/卡片/圆框重叠。
 
 ---
 
-### Stage 7: Viral Pop-Collage Cover Generation (Muse Direct — Never CSS System Fonts!)
-Do **NOT** build viral Chinese social covers in Remotion/HTML using macOS system fonts (`PingFang SC` lacks poster weight and looks flat/amateur). Generate high-CTR covers **directly via Muse (`muse4ai` MCP)**:
+### 阶段 7：爆款波普拼贴封面生成（Muse 直出 —— 禁止用系统字体 CSS 硬拼！）
+**不要**用 HTML/CSS + macOS 系统字体 `PingFang SC` 拼中文爆款封面（字重扁平、信息流点击率低）。直接用 **Muse (`muse4ai` MCP)** 一步直出高点击率成品封面：
 
-1. Anchor `reference_asset_id` to the approved presenter character sheet or cover pose image (never let the face drift).
-2. Use the battle-tested pop-collage prompt blueprint in [muse_cover_prompt.md](./templates/muse_cover_prompt.md):
-   - **Aspect ratio**: `3:4` (`1344×1792`) for Douyin / Xiaohongshu / WeChat Channels vertical feed (plus optional `16:9` `2048×1152` for horizontal / Bilibili).
-   - **Visual hierarchy**: Dark comic starburst background → Top 2-line ultra-bold poster headline (Line 1 white + thick black/white outline, Line 2 golden-yellow gradient + thick black/white outline) → Center real-human presenter pointing up with **crisp white die-cut sticker outline** → Left 3 green-check benefit pills → Right floating app/badge stickers → Bottom-left comic burst sticker + Bottom dual gold/dark pills.
-   - Generate **2 variants** (`count: 2` or 2 seeds), download PNGs, and inspect **every single Chinese character** with `read_file` to confirm 100% zero typos and exact face consistency before delivering.
+1. 绑定审核通过的数字人角色图或上指姿态图作为 `reference_asset_id`，锁死五官、眼镜、穿搭与标志性配饰。
+2. 套用已实战验证的 [muse_cover_prompt.md](./templates/muse_cover_prompt.md) 爆款封面提示词模板：
+   - **比例**：竖屏信息流用 `3:4`（`1344×1792`，适配抖音 / 小红书 / 视频号），横屏可追加 `16:9`（`2048×1152`，适配 B 站 / 视频号横版）。
+   - **视觉层级**：深炭黑放射星芒背景 → 顶部两行超大漫画海报字（第一行纯白黑边白外框，第二行金黄渐变黑边白外框）→ 居中真人讲师上指手势 + **粗白边模切贴纸轮廓** → 左侧 3 条绿勾卖点胶囊 → 右侧悬浮文件夹/AI 图标贴纸 → 左下感叹号爆炸贴 → 底部双胶囊标签。
+   - 每次生成 **2 个候选版本**，下载 PNG 后用 `read_file` **逐字核对每一个汉字笔画**，确保 100% 零错字、零乱码、人脸零漂移后再交付。
