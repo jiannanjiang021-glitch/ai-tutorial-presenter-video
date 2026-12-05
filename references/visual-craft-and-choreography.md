@@ -65,3 +65,18 @@ Never assemble viral Chinese tutorial covers using HTML/CSS + macOS `PingFang SC
   4. **Right Floating Stickers**: Yellow folder badge + blue rounded app icon + tiny UI preview card + dotted hand-drawn arrows & tiny pink hearts.
   5. **Bottom Anchors**: Bottom-left comic starburst sticker (`!!` + giveaway hook) + Bottom 2 rounded pills (gold primary badge + dark gold-bordered secondary badge).
 - **Mandatory Character & Compliance QA**: Always inspect every generated cover PNG via `read_file` to verify every single Chinese character stroke AND confirm zero Douyin lead-gen risk words (`微信`, `评论区领`, `私信发`, `免费发你`). Prefer high-save value bursts (`建议收藏!`, `零基础必看!`).
+
+---
+
+## 7. EP.02 Post-Mortem & Key-Beat Visual Amplification Rules (`MagnifierCallout.tsx`)
+Lessons captured directly from real EP.02 phone-screen review (MANDATORY starting EP.03+):
+
+1. **Checklist / Cheat-Sheet Lines MUST Pop as Separate Large Cards (`BeatPopChecklist`)**:
+   - **Anti-pattern**: Cramming 3 spoken key takeaways (`① 护原件 ② 低于80%标红 ③ 出总表周报`) into a single `15px` subtitle line inside a side AR card — unreadable on phones!
+   - **Rule**: Whenever the presenter recites 2–4 key points in a cheat-sheet beat, pop **dedicated large numbered cards (`≥ 32–36px` bold)** one-by-one synced to the exact spoken timestamps (`timed_lines`) so viewers can read and pause-screenshot effortlessly on mobile.
+2. **Spotlight Magnifier Lens for Critical Screencast Details (`SpotlightMagnifier`)**:
+   - **Anti-pattern**: Only zooming the whole spreadsheet `1.2x` while 3 red-highlighted rows sit tiny among 13 rows — loses visual punch.
+   - **Rule**: At key payoff beats (red anomaly rows, generated report highlights, key toggle/button), dim the background slightly (`rgba(24,22,20,0.38)` spotlight) and pop a **2.0x–2.4x zoomed `SpotlightMagnifier` cutout card** with crisp editorial border + dashed callout connector + per-row highlight border!
+3. **One Shot = One Coordinate Space (Zero Drifting Circles!)**:
+   - **Anti-pattern**: Concatenating 2 sub-clips with DIFFERENT crop layouts (e.g. right-pane report `x: 64–98%` followed by centered report `x: 30–65%`) into one `<OffthreadVideo>` while drawing a fixed-position `HandCircle` — the circle ends up floating over empty white/black space on the second sub-clip!
+   - **Rule**: Split distinct visual crops into separate `<Sequence>` clips, NEVER share fixed overlay coordinates across layout cuts, eliminate black pillarbox bars (`pad` in matching warm paper/white or clean 16:9 crop), and **inspect 1 pre-render still per distinct sub-clip** before full render!

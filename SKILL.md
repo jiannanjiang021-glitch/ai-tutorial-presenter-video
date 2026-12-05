@@ -133,11 +133,16 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 - [PresenterLayer.tsx](./templates/remotion-kit/PresenterLayer.tsx)：在 `fullscreen`（`1920×1080`）、**固定左下角 `pip_circle`（`276×276`）** 与居中 **`outro_circle`（`460×460`）** 之间丝滑弹簧变形，绝不四角乱跳。
 - [FullscreenAROverlay.tsx](./templates/remotion-kit/FullscreenAROverlay.tsx)：左右磨砂玻璃悬浮卡片 + 脑后 3D 景深渐隐虚线弧 + 流动光点，用于 **开场钩子** 与 **中段福利回切**。
 - [CircleFollowOutro.tsx](./templates/remotion-kit/CircleFollowOutro.tsx)：爆款 **丝滑圆框关注片尾** —— 暗色径向背景、讲师缩入居中白边圆框、红色 `+` 旋缩放闪变为白底红 `✓` + 双层光晕扩散 + **`点赞加关注`** 从左到右点亮（**默认静音 `playSound = false`**，无笨重鼠标箭头、无杂乱放射线条、无廉价合成叮咚音）。
+- [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**关键节点局部放大器 + 逐条闪现大字速查卡** —— `SpotlightMagnifier`（背景轻压暗 + 2.0x–2.4x 局部裁剪放大弹窗 + 连线标注，专治表格标红行/报告/按钮手机端看不清）、`BeatPopChecklist`（口播讲到 3 条口诀时按节奏逐条弹出独立大字卡片 `≥32px`，严禁把 3 条口诀挤进 15px 副标题里）。
 
 设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
-1. **3 次全屏 + 圆框片尾节奏**：开场全屏 AR → 左下圆框讲原理/拆解 → 中段福利全屏 AR 回切 → 左下圆框真机实操演示 → **最后 4.5 秒圆框关注收尾**。
-2. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
-3. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
+1. **3 次全屏 + 圆框片尾节奏**：开场全屏 AR → 左下圆框讲原理/拆解 → 中段速查卡全屏 AR 回切（口诀逐条独立大字闪卡，方便暂停截屏）→ 左下圆框真机实操演示 → **最后 4.5 秒圆框关注收尾**。
+2. **关键画面用「放大器弹窗」，禁止跨切镜头盲画固定坐标圈**：
+   - 遇到关键数据（标红异常行、周报核心段、关键按钮），用 `SpotlightMagnifier` 局部 2x 弹出放大 + 聚光灯压暗背景，不要只做微弱的全屏 `1.15x` 缩放。
+   - **一镜一坐标铁律**：不要把不同裁剪构图的子片段拼进同一个 `<OffthreadVideo>` 再叠加固定坐标的 `HandCircle`（切换子片段时圆圈会漂到空白区！）；每个独立构图必须单独拆 `<Sequence>` 并在渲染前**逐片段抽静帧验证**。
+   - 录屏避免左右黑边柱（Pillarbox），统一按安全比例裁满或统一暖纸底色。
+3. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
+4. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
 
 ---
 
