@@ -64,4 +64,4 @@ Never assemble viral Chinese tutorial covers using HTML/CSS + macOS `PingFang SC
   3. **Left 3 Green-Check Benefit Pills**: Dark translucent capsules with thin gold borders and bright green checkmarks (`6–8` chars each).
   4. **Right Floating Stickers**: Yellow folder badge + blue rounded app icon + tiny UI preview card + dotted hand-drawn arrows & tiny pink hearts.
   5. **Bottom Anchors**: Bottom-left comic starburst sticker (`!!` + giveaway hook) + Bottom 2 rounded pills (gold primary badge + dark gold-bordered secondary badge).
-- **Mandatory Character QA**: Always inspect every generated cover PNG via `read_file` and verify every single Chinese character stroke before delivery.
+- **Mandatory Character & Compliance QA**: Always inspect every generated cover PNG via `read_file` to verify every single Chinese character stroke AND confirm zero Douyin lead-gen risk words (`微信`, `评论区领`, `私信发`, `免费发你`). Prefer high-save value bursts (`建议收藏!`, `零基础必看!`).

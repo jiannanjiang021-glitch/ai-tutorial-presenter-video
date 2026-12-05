@@ -55,7 +55,7 @@ Clean composition, zero garbled characters, zero watermark, sharp print-ready gr
 - `{{BENEFIT_3}}`: `一句话自动跑表格`
 - `{{RIGHT_BADGE_1}}`: `免费AI`
 - `{{RIGHT_BADGE_2}}`: `AI`
-- `{{BURST_LINE_1}}` / `{{BURST_LINE_2}}`: `内附新手` / `通关手册!`
+- `{{BURST_LINE_1}}` / `{{BURST_LINE_2}}`: `零基础必看` / `建议收藏!` (avoid lead-gen phrases like `留言领手册`)
 - `{{BOTTOM_TAG_1}}`: `保姆级0基础`
 - `{{BOTTOM_TAG_2}}`: `避坑全攻略`
 

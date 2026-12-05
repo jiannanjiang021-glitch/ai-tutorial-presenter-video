@@ -98,8 +98,8 @@ export const FullscreenAROverlay: React.FC<Props> = ({ mode, durationInFrames })
   }
 
   const isOpening = mode === "opening";
-  const kicker = isOpening ? "朋友们！" : "配套资料免费领";
-  const kickerSub = isOpening ? "WORKBUDDY ANIMATED COURSE" : "FIELD HANDBOOK + PROMPTS";
+  const kicker = isOpening ? "朋友们！" : "划重点 · 建议截屏";
+  const kickerSub = isOpening ? "WORKBUDDY ANIMATED COURSE" : "QUICK START CHEAT SHEET";
 
   const leftPop = spring({ frame: frame - 5, fps, config: { damping: 14, stiffness: 170 } });
   const rightDelay = isOpening ? 36 : 44;
@@ -337,10 +337,10 @@ export const FullscreenAROverlay: React.FC<Props> = ({ mode, durationInFrames })
               borderRadius: 999,
             }}
           >
-            {isOpening ? "动画级教程" : "100% 免费带走"}
+            {isOpening ? "动画级教程" : "建议收藏慢学"}
           </span>
           <span style={{ fontFamily: FONT_MONO, fontSize: 12, fontWeight: 800, color: PALETTE.moss }}>
-            {isOpening ? "YOUR AI WORK PARTNER" : "PROMPT PACK"}
+            {isOpening ? "YOUR AI WORK PARTNER" : "PAUSE & SAVE"}
           </span>
         </div>
 
@@ -362,10 +362,10 @@ export const FullscreenAROverlay: React.FC<Props> = ({ mode, durationInFrames })
           </div>
           <div>
             <div style={{ fontSize: 36, fontWeight: 900, color: PALETTE.ink, lineHeight: 1.08 }}>
-              {isOpening ? "WorkBuddy" : "提示词指令库"}
+              {isOpening ? "WorkBuddy" : "三步实战口诀"}
             </div>
             <div style={{ fontSize: 15, fontWeight: 700, color: PALETTE.inkSecondary, marginTop: 4 }}>
-              {isOpening ? "日常办公 · 零代码真机实操" : "30 条办公实操模板 · 直接复制"}
+              {isOpening ? "日常办公 · 零代码真机实操" : "领积分 · 控权限 · 写清结果"}
             </div>
           </div>
         </div>
@@ -373,11 +373,11 @@ export const FullscreenAROverlay: React.FC<Props> = ({ mode, durationInFrames })
         <div style={{ height: 1.5, background: "rgba(31,107,78,0.18)", margin: "18px 0 14px" }} />
 
         <div style={{ fontSize: 34, fontWeight: 900, color: PALETTE.moss, lineHeight: 1.15 }}>
-          {isOpening ? "整理成了动画片" : "评论区留言「学习」"}
+          {isOpening ? "整理成了动画片" : "暂停截屏存下来"}
         </div>
 
         <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-          {(isOpening ? ["存下就够", "真机实录", "零基础可学"] : ["不收费", "配套文档", "直接带走"]).map((tag) => (
+          {(isOpening ? ["存下就够", "真机实录", "零基础可学"] : ["建议收藏", "纯干货速查", "今晚就能跑"]).map((tag) => (
             <span
               key={tag}
               style={{
