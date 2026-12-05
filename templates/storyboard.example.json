@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "AI 软件实战动画教程 EP.01",
+    "brand_name": "AI 效率实战课",
+    "brand_sub": "SYSTEM COURSE · 2026",
+    "chapter_tag": "01-界面认知与真机实操",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080
+  },
+  "voice_clone": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16",
+    "ref_audio": "./inputs/user_voice_ref.wav",
+    "ref_text": "替换为你自己的 10-15 秒干净干声参考文本，用于零样本声纹克隆。"
+  },
+  "acts": [
+    {
+      "id": "act1_opening_ar",
+      "component": "CoverTitle",
+      "mood": "hook",
+      "sfx": "paper_whoosh",
+      "presenter_mode": "fullscreen_opening_ar",
+      "lines": [
+        "终于把这款工具的教程整理成了动画片，存下吧，真的很难找全！"
+      ]
+    },
+    {
+      "id": "act2_warning",
+      "component": "ScanWarning",
+      "mood": "hook",
+      "sfx": "boom_hit",
+      "presenter_mode": "pip_circle",
+      "lines": [
+        "警告！本系列课程从零搭建，带你一口气吃透全流程，",
+        "哪怕你是零基础职场小白，也能轻松搭建自己的 AI 工作流！"
+      ]
+    },
+    {
+      "id": "act3_emotion",
+      "component": "EmotionCut",
+      "mood": "hook",
+      "sfx": "boom_hit",
+      "presenter_mode": "pip_circle",
+      "lines": [
+        "接下来，把你每天四小时的重复表格和文档，直接压到十分钟！"
+      ]
+    },
+    {
+      "id": "act4_roadmap",
+      "component": "NeonRoadmap",
+      "mood": "hook",
+      "sfx": "ding_pop",
+      "presenter_mode": "pip_circle",
+      "lines": [
+        "从下载领积分、配置核心插件，到真实文件自动处理，一步到位！"
+      ]
+    },
+    {
+      "id": "act5_popback_ar",
+      "component": "DocPreview3D",
+      "mood": "hook",
+      "sfx": "ding_pop",
+      "presenter_mode": "fullscreen_popback_ar",
+      "lines": [
+        "跟视频配套的新手实战指南和提示词我都整理好了，不收费，评论区留言学习直接带走！"
+      ]
+    },
+    {
+      "id": "act6_live_demo_1",
+      "component": "CourseLiveDemo",
+      "mood": "calm",
+      "sfx": "soft_chime",
+      "presenter_mode": "pip_circle",
+      "demo_slide": "home_and_credits",
+      "lines": [
+        "好了，我们正式开始第一节课。打开软件主界面，整体其实非常清爽。",
+        "左下角这个积分入口每天都可以免费领积分，新手日常完全够用。",
+        "输入框下方有两个关键设置：选好模型和目录权限，建议按需授权。"
+      ]
+    },
+    {
+      "id": "act7_live_demo_2",
+      "component": "CourseLiveDemo",
+      "mood": "calm",
+      "sfx": "soft_chime",
+      "presenter_mode": "pip_circle",
+      "demo_slide": "live_exec_task",
+      "lines": [
+        "现在我们实操跑一条真实任务，直接读取演示目录里的表格并自动生成报告。",
+        "发出指令后全程不用写一行代码，几秒钟就能直接交差。"
+      ]
+    },
+    {
+      "id": "act8_outro",
+      "component": "LessonOutro",
+      "mood": "calm",
+      "sfx": "soft_chime",
+      "presenter_mode": "pip_then_fullscreen_signoff",
+      "lines": [
+        "最后做个本课小结：记好领积分、控权限、写清文件名三个要点。点个关注，我们下节课见。"
+      ]
+    }
+  ]
+}

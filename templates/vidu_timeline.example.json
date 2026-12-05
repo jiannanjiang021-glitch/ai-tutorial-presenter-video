@@ -1,0 +1,20 @@
+{
+  "actions": [
+    {
+      "text": "raise eyebrows playfully and open both hands briefly while leaning slightly forward",
+      "time_range": [0, 3]
+    },
+    {
+      "text": "cheeky warm smile with one brief playful dismissive wave of the right hand",
+      "time_range": [13, 16]
+    },
+    {
+      "text": "warm generous smile, gently opening both palms once toward the viewer",
+      "time_range": [70, 73]
+    },
+    {
+      "text": "radiant joyful smile, giving one warm friendly wave goodbye to camera",
+      "time_range": [86, 90]
+    }
+  ]
+}
