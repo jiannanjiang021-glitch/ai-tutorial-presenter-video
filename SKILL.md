@@ -19,7 +19,12 @@ description: >-
 
 ---
 
-## 前置环境检查（开工前执行一次）
+## 前置环境检查与防失忆规范（新会话 / `/compact` 后必做！）
+
+> **防上下文压缩丢记忆铁律（External Brain Protocol）**：
+> 1. **先读活档案再动手**：每次新开会话或执行 `/compact` 后，**第一时间读取项目根目录的 `PROJECT_MEMORY.md`**（模板见 [PROJECT_MEMORY.example.md](./templates/PROJECT_MEMORY.example.md)），里面永久记录了锁定的 IP `reference_asset_id`、纯净音色路径、已发集数、桌面归档目录和用户红线偏好。
+> 2. **直接复用 `scripts/` 禁止凭记忆重写**：操控 `cua-driver`、跑 Vidu 多 Key 轮换、合成 TTS 等全部直接调用或 `import` 本 Skill 里的 `scripts/*.py`（严禁压缩上下文后凭印象手敲 CLI 参数！）。
+> 3. **一集一会话 + 完结落盘**：每做完一集视频，把新产出的资产 ID、下集预告钩子和复盘教训追加写回 `PROJECT_MEMORY.md`，下一集直接开新会话轻装上阵。
 
 遵循「先查后装」原则，确认已有工具直接复用：
 
@@ -84,14 +89,16 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 
 ---
 
-### 阶段 2：真机桌面软件录屏（`cua-driver` + `ffmpeg avfoundation`）
+### 阶段 2：真机桌面软件录屏（`cua-driver` AX 操控 + `ffmpeg avfoundation`）
 能录真实 macOS 软件就绝不用假 UI 占位图；禁用容易触发 macOS 录屏权限弹窗的 ScreenCaptureKit。
-1. 通过 [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py) 统一窗口尺寸（如 `1152×760` 置于 `40,40`），再用 `ffmpeg -f avfoundation` 精准裁剪 `2x` Retina 像素：
+1. 直接调用或 `import` [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py)（内置 `CuaAppController`：自动读取 AX 控件树 `get_window_state`、带 `pid/window_id/element_token` 精准点击、`clipboard_write` + `hotkey(keys=["cmd","v"])` 一步粘贴、AX 查找「发送」按钮，以及**自动检测 `Capture screen 0` 设备号**防 iPhone 连续互通相机挤占索引）：
    ```bash
    python3 scripts/cua_ffmpeg_capture.py \
-     --app "WorkBuddy" --x 40 --y 40 --w 1152 --h 760 \
-     --duration 20 --out ./assets/app_live_cfr.mp4
+     --app "WorkBuddy" --app-path /Applications/WorkBuddy.app \
+     --x 40 --y 40 --w 1152 --h 760 --screen-index auto \
+     --prompt "你的演示指令" --duration 25 --out ./assets/app_live_cfr.mp4
    ```
+   > 若遇到连续互通相机或静态屏幕导致 `avfoundation` 异常，直接改由用户 `Cmd+Shift+5` 录屏后按「一镜一坐标」裁切接入。
 2. 将漫长的 AI 生成等待帧变速或跳剪为利落的 `30fps CFR` 素材（`-r 30 -pix_fmt yuv420p`）放入 `remotion-course/public/`。
 3. **隐私检查**：在 Remotion 层对侧边栏本机用户名、邮箱或本地路径做干净的编辑部样式遮挡。
 
