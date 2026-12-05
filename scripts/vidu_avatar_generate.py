@@ -4,13 +4,15 @@ Vidu Offline Avatar (vidu-s2 / POST /ent/s_avatar/offline) turnkey generator.
 Uploads hero portrait + full audio via Vidu ssupload, submits act-aligned gesture timeline,
 polls to completion, normalizes to exact 30fps CFR H.264 + 48kHz audio, and syncs to Remotion.
 
-Auth: set VIDU_API_KEY env var (or store key in ~/.config/vidu/api_key).
+Auth: set VIDU_API_KEY env var (or store one or more keys, one per line, in ~/.config/vidu/api_key;
+the script automatically falls back to the next key when the primary key runs low on credits).
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -22,16 +24,58 @@ import urllib.request
 from pathlib import Path
 
 
-def load_api_key(cli_key: str | None) -> str:
+def load_api_keys(cli_key: str | None) -> list[str]:
     if cli_key:
-        return cli_key.strip()
+        return [cli_key.strip()]
     env_key = os.environ.get("VIDU_API_KEY", "").strip()
     if env_key:
-        return env_key
+        return [k.strip() for k in env_key.replace(",", "\n").splitlines() if k.strip() and not k.strip().startswith("#")]
     key_file = Path.home() / ".config" / "vidu" / "api_key"
     if key_file.exists():
-        return key_file.read_text(encoding="utf-8").strip()
+        keys = [
+            line.strip()
+            for line in key_file.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        if keys:
+            return keys
     raise SystemExit("ERROR: Provide VIDU_API_KEY env var, --api-key, or ~/.config/vidu/api_key")
+
+
+def probe_audio_seconds(audio_path: Path) -> float:
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return float(res.stdout.strip())
+    except Exception:
+        return 0.0
+
+
+def extract_remaining_credits(credits_res: dict) -> int:
+    for bucket in ("exclusive_remains", "remains", "general_remains"):
+        items = credits_res.get(bucket) or []
+        for item in items:
+            if "credit_remain" in item:
+                return int(item["credit_remain"])
+    return -1
+
+
+def select_api_key(base_url: str, keys: list[str], needed_credits: int) -> tuple[str, dict]:
+    last_info: dict = {}
+    for idx, key in enumerate(keys, 1):
+        masked = f"{key[:12]}...{key[-4:]}" if len(key) > 20 else "***"
+        c_code, c_res = api_json("GET", f"{base_url}/ent/v2/credits", key)
+        remain = extract_remaining_credits(c_res) if c_code == 200 else -1
+        print(f"[key #{idx} {masked}] HTTP {c_code}, credit_remain={remain} (need ~{needed_credits})", flush=True)
+        last_info = c_res
+        if c_code == 200 and (remain < 0 or remain >= needed_credits):
+            return key, c_res
+        print(f"[key #{idx} {masked}] insufficient credits or error, trying next key...", flush=True)
+    raise SystemExit(f"ERROR: No Vidu API key has enough credits (need ~{needed_credits}). Last response: {last_info}")
 
 
 def api_json(method: str, url: str, api_key: str, payload: dict | None = None, timeout: int = 120):
@@ -105,12 +149,14 @@ def main():
     ap.add_argument("--poll-interval", type=int, default=5, help="Polling interval in seconds (default: 5)")
     args = ap.parse_args()
 
-    api_key = load_api_key(args.api_key)
+    api_keys = load_api_keys(args.api_key)
     base_url = args.base_url.rstrip("/")
     t0 = time.time()
 
-    c_code, c_before = api_json("GET", f"{base_url}/ent/v2/credits", api_key)
-    print(f"[credits before] HTTP {c_code}: {json.dumps(c_before, ensure_ascii=False)[:280]}", flush=True)
+    audio_secs = probe_audio_seconds(args.audio)
+    needed_credits = max(10, math.ceil(audio_secs) + 10)
+    api_key, c_before = select_api_key(base_url, api_keys, needed_credits)
+    print(f"[credits before] {json.dumps(c_before, ensure_ascii=False)[:280]}", flush=True)
 
     timeline_str = None
     if args.timeline:
