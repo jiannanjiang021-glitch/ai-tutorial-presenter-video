@@ -34,7 +34,7 @@ RIGHT SIDE (floating 3D glossy sticker icons with thick white sticker outlines a
 - Clean miniature software UI window card sticker
 
 BOTTOM LEFT:
-Comic yellow-and-white starburst explosion sticker with two red exclamation marks "!!" on top, bold red-orange outlined text inside reading "{{BURST_LINE_1}}" / "{{BURST_LINE_2}}".
+Comic yellow-and-white starburst explosion sticker with two red exclamation marks "!!" on top, bold red-orange outlined text inside stacked on two clean lines: line 1 "{{BURST_LINE_1}}", line 2 "{{BURST_LINE_2}}" (no slash character between lines).
 
 BOTTOM CENTER (2 side-by-side rounded pill tags spanning the bottom):
 - Left pill (warm golden-yellow fill, bold black text): "{{BOTTOM_TAG_1}}"
@@ -55,7 +55,9 @@ Clean composition, zero garbled characters, zero watermark, sharp print-ready gr
 - `{{BENEFIT_3}}`: `一句话自动跑表格`
 - `{{RIGHT_BADGE_1}}`: `免费AI`
 - `{{RIGHT_BADGE_2}}`: `AI`
-- `{{BURST_LINE_1}}` / `{{BURST_LINE_2}}`: `零基础必看` / `建议收藏!` (avoid lead-gen phrases like `留言领手册`)
+- `{{BURST_LINE_1}}` / `{{BURST_LINE_2}}`: `建议收藏` 与 `慢学!`（两行叠放，提示词中不写斜杠 `/`；严禁使用 `留言领手册` / `免费发你` 等引流词）
+
+> **4:3 横版封面适配**：保持完全一致的深炭黑金光波普贴纸视觉 DNA，将真人讲师置于画面右三分之一处向左侧大字示意，左侧三分之二依次放顶部双行大字 + 3 条绿勾胶囊 + 左下 `建议收藏慢学!` 爆炸贴 + 底部双胶囊标签。**严禁在 Muse 临时超时时擅自改用其他生图模型。**
 - `{{BOTTOM_TAG_1}}`: `保姆级0基础`
 - `{{BOTTOM_TAG_2}}`: `避坑全攻略`
 

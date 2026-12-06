@@ -64,9 +64,9 @@ export const SpotlightMagnifier: React.FC<SpotlightMagnifierProps> = ({
     extrapolateRight: "clamp",
   });
 
-  // Compute inner translation so (focusXPercent, focusYPercent) sits dead-center inside the magnifier box
-  const innerW = cardWidth * zoom;
-  const innerH = cardHeight * zoom;
+  // Preserve exact 16:9 source aspect ratio so (focusXPercent, focusYPercent) maps 1:1 with zero cover-crop drift!
+  const innerW = Math.max(cardWidth * zoom, cardHeight * zoom * (16 / 9));
+  const innerH = innerW * (9 / 16);
   const offsetX = cardWidth / 2 - (focusXPercent / 100) * innerW;
   const offsetY = cardHeight / 2 - (focusYPercent / 100) * innerH;
 
@@ -183,6 +183,182 @@ export const SpotlightMagnifier: React.FC<SpotlightMagnifierProps> = ({
         )}
       </div>
     </>
+  );
+};
+
+export interface CircularLoupeProps {
+  /** Screencast file inside public/ (must be 16:9) */
+  videoSrc: string;
+  playbackRate?: number;
+  startFrame: number;
+  endFrame?: number;
+  /** Magnifier zoom factor (default 2.15) */
+  zoom?: number;
+  /** Source focus point (0..100% inside the 16:9 source video) */
+  focusXPercent: number;
+  focusYPercent: number;
+  /** Optional smooth glide end point (simulates gliding a magnifying glass over keywords) */
+  focusXEndPercent?: number;
+  focusYEndPercent?: number;
+  /** Center position of the circular loupe on the 1920x1080 stage */
+  centerX: number;
+  centerY: number;
+  /** Diameter of the circular glass lens in px (default 340) */
+  diameter?: number;
+  /** Ring style matching Jianying presets: 'solid' | 'dashed' */
+  ringStyle?: "solid" | "dashed";
+  accentColor?: string;
+  /** Compact editorial callout pill floating neatly beside the lens */
+  label?: string;
+  labelPlacement?: "top" | "bottom" | "right" | "left";
+}
+
+/**
+ * Jianying-style Circular Keyword Magnifying Loupe (剪映同款圆形局部放大镜):
+ * - Keeps the original background 100% bright and unobstructed (NO dark full-screen dimming!)
+ * - Renders a crisp circular glass lens with exact 16:9 aspect-preserved zoom (zero stretch!)
+ * - Supports solid or dashed ring + subtle specular glass highlight + optional gentle sweep
+ */
+export const CircularLoupe: React.FC<CircularLoupeProps> = ({
+  videoSrc,
+  playbackRate = 1,
+  startFrame,
+  endFrame,
+  zoom = 2.15,
+  focusXPercent,
+  focusYPercent,
+  focusXEndPercent,
+  focusYEndPercent,
+  centerX,
+  centerY,
+  diameter = 340,
+  ringStyle = "solid",
+  accentColor = PALETTE.vermilion,
+  label,
+  labelPlacement = "bottom",
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  if (frame < startFrame || (endFrame !== undefined && frame > endFrame)) return null;
+
+  const localF = frame - startFrame;
+  const pop = spring({ frame: localF, fps, config: { damping: 14, stiffness: 195 } });
+  const exitOpacity =
+    endFrame !== undefined
+      ? interpolate(frame, [Math.max(startFrame + 1, endFrame - 8), endFrame], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 1;
+
+  // Optional smooth magnifying-glass glide across a keyword/row
+  const glideSpan = endFrame !== undefined ? Math.max(24, endFrame - startFrame - 12) : 90;
+  const glideT = interpolate(localF, [12, 12 + glideSpan], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const curFocusX = focusXEndPercent !== undefined ? focusXPercent + (focusXEndPercent - focusXPercent) * glideT : focusXPercent;
+  const curFocusY = focusYEndPercent !== undefined ? focusYPercent + (focusYEndPercent - focusYPercent) * glideT : focusYPercent;
+
+  // Exact 16:9 video scaled by zoom relative to the 1712x963 stage video size (zero stretch!)
+  const baseStageW = 1712;
+  const innerW = baseStageW * zoom;
+  const innerH = innerW * (9 / 16);
+  const offsetX = diameter / 2 - (curFocusX / 100) * innerW;
+  const offsetY = diameter / 2 - (curFocusY / 100) * innerH;
+
+  const labelPos: React.CSSProperties =
+    labelPlacement === "top"
+      ? { left: "50%", bottom: diameter + 14, transform: "translateX(-50%)" }
+      : labelPlacement === "right"
+      ? { left: diameter + 16, top: "50%", transform: "translateY(-50%)" }
+      : labelPlacement === "left"
+      ? { right: diameter + 16, top: "50%", transform: "translateY(-50%)" }
+      : { left: "50%", top: diameter + 14, transform: "translateX(-50%)" };
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: centerX - diameter / 2,
+        top: centerY - diameter / 2,
+        width: diameter,
+        height: diameter,
+        zIndex: 48,
+        opacity: pop * exitOpacity,
+        transform: `scale(${(0.72 + 0.28 * pop).toFixed(3)})`,
+        transformOrigin: "center center",
+        pointerEvents: "none",
+        fontFamily: FONT_SANS,
+      }}
+    >
+      {/* Circular Magnified Glass Lens */}
+      <div
+        style={{
+          position: "relative",
+          width: diameter,
+          height: diameter,
+          borderRadius: "50%",
+          overflow: "hidden",
+          background: "#FFFFFF",
+          border: ringStyle === "dashed" ? `4.5px dashed ${accentColor}` : `5px solid ${accentColor}`,
+          boxShadow:
+            "0 0 0 4px rgba(255,255,255,0.95), 0 18px 46px rgba(18, 22, 30, 0.38), inset 0 0 18px rgba(0, 0, 0, 0.08)",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: offsetX,
+            top: offsetY,
+            width: innerW,
+            height: innerH,
+          }}
+        >
+          <OffthreadVideo
+            src={staticFile(videoSrc)}
+            playbackRate={playbackRate}
+            muted
+            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+          />
+        </div>
+
+        {/* Subtle Curved Glass Lens Highlight */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "50%",
+            background:
+              "radial-gradient(circle at 28% 22%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 36%, rgba(0,0,0,0) 64%)",
+            pointerEvents: "none",
+          }}
+        />
+      </div>
+
+      {/* Compact Editorial Keyword Pill beside the Lens */}
+      {label && (
+        <div
+          style={{
+            position: "absolute",
+            ...labelPos,
+            whiteSpace: "nowrap",
+            background: accentColor,
+            color: PALETTE.paperCard,
+            fontSize: 20,
+            fontWeight: 900,
+            letterSpacing: 0.6,
+            padding: "7px 18px",
+            borderRadius: 99,
+            border: `3px solid ${PALETTE.paperCard}`,
+            boxShadow: "0 8px 22px rgba(24,22,20,0.32)",
+          }}
+        >
+          {label}
+        </div>
+      )}
+    </div>
   );
 };
 

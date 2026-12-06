@@ -101,23 +101,25 @@ def read_wav_mono(path: Path) -> np.ndarray:
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
-def polish_voice(raw_wav: Path, clean_wav: Path, mood: str):
+def polish_voice(raw_wav: Path, clean_wav: Path, mood: str, tempo: float | None = None):
     if mood == "hook":
+        t_val = tempo if tempo is not None else 1.02
         af = (
-            "silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.025,"
-            "areverse,silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.035,areverse,"
-            "atempo=1.08,highpass=f=90,"
+            "silenceremove=start_periods=1:start_threshold=-44dB:start_silence=0.05,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-44dB:start_silence=0.06,areverse,"
+            f"atempo={t_val:.3f},highpass=f=90,"
             "equalizer=f=260:t=q:w=1.1:g=1.4,"
-            "equalizer=f=3400:t=q:w=1.2:g=3.2,"
-            "equalizer=f=7800:t=q:w=1.0:g=1.8,"
-            "acompressor=threshold=-17dB:ratio=3.5:attack=6:release=80:makeup=2.6,"
+            "equalizer=f=3400:t=q:w=1.2:g=2.6,"
+            "equalizer=f=7800:t=q:w=1.0:g=1.2,"
+            "acompressor=threshold=-17dB:ratio=3.0:attack=8:release=90:makeup=2.2,"
             f"aresample={SR}"
         )
     else:
+        t_val = tempo if tempo is not None else 0.94
         af = (
-            "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.05,"
-            "areverse,silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.06,areverse,"
-            "atempo=0.955,highpass=f=75,"
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.07,areverse,"
+            f"atempo={t_val:.3f},highpass=f=75,"
             "equalizer=f=200:t=q:w=1.0:g=2.2,"
             "equalizer=f=3000:t=q:w=1.3:g=0.8,"
             "equalizer=f=6500:t=q:w=1.0:g=-1.2,"
@@ -282,7 +284,8 @@ def main():
             raw_wav = clips_dir / f"{stem}_raw.wav"
             clean_wav = clips_dir / f"{stem}.wav"
             sig_file = clips_dir / f"{stem}.sig"
-            sig = hashlib.sha1(f"{mood}|{spoken_text}|{vc['model']}".encode("utf-8")).hexdigest()[:12]
+            sig_tempo = vc.get("hook_tempo", 1.02) if mood == "hook" else vc.get("calm_tempo", 0.94)
+            sig = hashlib.sha1(f"{mood}|{sig_tempo:.3f}|{spoken_text}|{vc['model']}".encode("utf-8")).hexdigest()[:12]
 
             if clean_wav.exists() and sig_file.exists() and sig_file.read_text(encoding="utf-8").strip() == sig:
                 print(f"  [CACHED {mood.upper()} {a_idx+1}/{len(sb['acts'])} L{l_idx+1}] {text}")
@@ -309,7 +312,7 @@ def main():
                 ]
                 full = np.concatenate(chunks) if chunks else np.zeros(int(model_sr * 0.5), dtype=np.float32)
                 write_wav_mono(raw_wav, full, sr=model_sr)
-                polish_voice(raw_wav, clean_wav, mood=mood)
+                polish_voice(raw_wav, clean_wav, mood=mood, tempo=sig_tempo)
                 sig_file.write_text(sig, encoding="utf-8")
             line_records.append((a_idx, l_idx, text, clean_wav))
 
@@ -320,8 +323,8 @@ def main():
 
     for a_idx, act in enumerate(sb["acts"]):
         mood = act.get("mood", "calm")
-        line_gap = 0.07 if mood == "hook" else 0.26
-        act_gap = 0.16 if mood == "hook" else 0.42
+        line_gap = float(vc.get("hook_line_gap", 0.22)) if mood == "hook" else float(vc.get("calm_line_gap", 0.34))
+        act_gap = float(vc.get("hook_act_gap", 0.38)) if mood == "hook" else float(vc.get("calm_act_gap", 0.52))
         a_start = 0.0 if a_idx == 0 else cursor
         if a_idx == 0:
             cursor = 0.25

@@ -55,9 +55,9 @@ text-shadow: 0 4px 14px rgba(0,0,0,0.78), 0 1px 4px rgba(0,0,0,0.92);
 
 ---
 
-## 6. High-CTR Viral Pop-Collage Covers (Muse Direct > Remotion CSS)
-Never assemble viral Chinese tutorial covers using HTML/CSS + macOS `PingFang SC` — system fonts lack comic poster weight and look flat in mobile feeds. Generate covers **directly with Muse (`muse4ai`)** anchored to the presenter's locked `reference_asset_id`:
-- **Format**: `3:4` (`1344×1792`) for Douyin / Xiaohongshu / WeChat Channels; optional `16:9` (`2048×1152`) for horizontal / Bilibili.
+## 6. High-CTR Viral Pop-Collage Covers (Locked to Meta Muse — NEVER Silent-Fallback!)
+Never assemble viral Chinese tutorial covers using HTML/CSS + macOS `PingFang SC`, and **NEVER silently switch to a different image model (e.g. Gemini) when Meta Muse temporarily returns `NOT_ACCEPTED`** — swapping engines breaks series visual consistency across the creator's collection grid! Always retry or ask the user to refresh Muse4AI first. Generate covers **directly with Meta Muse (`muse4ai`)** anchored to the presenter's locked `reference_asset_id`:
+- **Format**: `3:4` (`1344×1792`) for Douyin / Xiaohongshu / WeChat Channels; `4:3` (`1792×1344`) or `16:9` (`2048×1152`) for horizontal / Bilibili.
 - **Proven Viral Formula** (template in [templates/muse_cover_prompt.md](../templates/muse_cover_prompt.md)):
   1. **Subject**: Same exact real-human presenter centered in lower two-thirds, pointing upward with warm smile, wrapped in a **crisp white die-cut sticker outline** (`8–10px`).
   2. **Top 2-Line Giant Poster Title**: Line 1 bold white comic-display lettering + thick black stroke & white outer contour; Line 2 golden-yellow vertical gradient + thick black stroke & white outer contour. Keep each line short (`5–10` chars) so Chinese characters stay 100% crisp.
@@ -68,15 +68,17 @@ Never assemble viral Chinese tutorial covers using HTML/CSS + macOS `PingFang SC
 
 ---
 
-## 7. EP.02 Post-Mortem & Key-Beat Visual Amplification Rules (`MagnifierCallout.tsx`)
-Lessons captured directly from real EP.02 phone-screen review (MANDATORY starting EP.03+):
+## 7. EP.02 & EP.03 Post-Mortem — Key-Beat Visual Amplification Rules (`MagnifierCallout.tsx`)
+Lessons captured directly from real phone-screen reviews (MANDATORY for all episodes):
 
 1. **Checklist / Cheat-Sheet Lines MUST Pop as Separate Large Cards (`BeatPopChecklist`)**:
-   - **Anti-pattern**: Cramming 3 spoken key takeaways (`① 护原件 ② 低于80%标红 ③ 出总表周报`) into a single `15px` subtitle line inside a side AR card — unreadable on phones!
+   - **Anti-pattern**: Cramming 3 spoken key takeaways into a single `15px` subtitle line inside a side AR card — unreadable on phones!
    - **Rule**: Whenever the presenter recites 2–4 key points in a cheat-sheet beat, pop **dedicated large numbered cards (`≥ 32–36px` bold)** one-by-one synced to the exact spoken timestamps (`timed_lines`) so viewers can read and pause-screenshot effortlessly on mobile.
-2. **Spotlight Magnifier Lens for Critical Screencast Details (`SpotlightMagnifier`)**:
-   - **Anti-pattern**: Only zooming the whole spreadsheet `1.2x` while 3 red-highlighted rows sit tiny among 13 rows — loses visual punch.
-   - **Rule**: At key payoff beats (red anomaly rows, generated report highlights, key toggle/button), dim the background slightly (`rgba(24,22,20,0.38)` spotlight) and pop a **2.0x–2.4x zoomed `SpotlightMagnifier` cutout card** with crisp editorial border + dashed callout connector + per-row highlight border!
-3. **One Shot = One Coordinate Space (Zero Drifting Circles!)**:
-   - **Anti-pattern**: Concatenating 2 sub-clips with DIFFERENT crop layouts (e.g. right-pane report `x: 64–98%` followed by centered report `x: 30–65%`) into one `<OffthreadVideo>` while drawing a fixed-position `HandCircle` — the circle ends up floating over empty white/black space on the second sub-clip!
-   - **Rule**: Split distinct visual crops into separate `<Sequence>` clips, NEVER share fixed overlay coordinates across layout cuts, eliminate black pillarbox bars (`pad` in matching warm paper/white or clean 16:9 crop), and **inspect 1 pre-render still per distinct sub-clip** before full render!
+2. **Jianying-Style Circular Keyword Magnifying Loupe (`CircularLoupe` — DEFAULT PREFERRED!)**:
+   - **Anti-pattern**: Huge rectangular popups covering half the screen with a heavy dimmed/darkened backdrop (`SpotlightMagnifier`) look clunky and obscure screen context.
+   - **Rule**: At key payoff beats (Play/Run button, red anomaly rows, key report findings), keep the background **100% bright & unobstructed** and pop a sleek **circular glass lens (`CircularLoupe`)** directly over the keyword/button:
+     - Diameter: `320–420px`, `borderRadius: "50%"`, subtle curved glass specular highlight, `solid` or `dashed` accent ring (`PALETTE.vermilion` for warnings/buttons, `PALETTE.moss` for results/logs) + compact pill label beside the lens.
+     - Zoom: `1.65×–2.4×` computed strictly at **exact `16:9` source aspect ratio** (`innerH = innerW * 9/16`, zero stretch!).
+     - Always inspect 1 rendered still per loupe BEFORE full MP4 render to guarantee target keywords sit dead-center inside the circle with zero rim clipping.
+3. **One Shot = One Coordinate Space & 0-Stretch Aspect Lock**:
+   - Split distinct visual crops into separate `<Sequence>` clips, NEVER share fixed overlay coordinates across layout cuts, keep all screencast containers at exact `16:9` (`1712×963` + `objectFit: "contain"`), and verify zero black bars / zero aspect stretch on pre-render stills!

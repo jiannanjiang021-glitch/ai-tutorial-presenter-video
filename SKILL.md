@@ -69,9 +69,10 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
      python3 -m demucs --two-stems=vocals -n htdemucs ./voices/raw_clip.wav -o ./voices/demucs_out
    ```
    截取 `5–8` 秒干净单人干声（剔除多余音效或第二人说话），并确保 `ref_text` 逐字准确。
-2. 参考 [storyboard.example.json](./templates/storyboard.example.json) 编写 `storyboard.json`，区分两种情绪节奏：
-   - `"hook"`（开场前 30 秒或黄金钩子段）：紧凑 `1.08x` 语速、`0.07s` 短停顿、活力 124 BPM 背景乐。
-   - `"calm"`（正文教学段）：从容 `0.955x` 语速、`0.26s` 呼吸气口、温暖 92 BPM Lo-Fi Rhodes 垫乐。
+2. **开拍前防题材重合 + 编写口语完整句 `storyboard.json`**（模板：[storyboard.example.json](./templates/storyboard.example.json)）：
+   - **题材防重合**：开拍前先核对 `PROJECT_MEMORY.md`，相邻集数严禁复用同类表格/演示题材（例如上集用销售业绩表，下集改用五部门工作进度/卡点日报）。
+   - **参考干声原速体检**：零样本克隆会 1:1 复刻参考干声语速！若参考干声原速超过 `5.2 字/秒`（如快节奏抖音喊麦口播），先将参考干声柔和降速至 `~4.0–4.4 字/秒` 再克隆，或在 `voice_clone` 里配置专属 `hook_tempo` / `calm_tempo`（如偏快女声设 `0.96 / 0.91`）与自然句间停顿（`hook_line_gap: 0.24` / `calm_line_gap: 0.35`）。
+   - **完整句防断句歧义铁律**：每条 `lines` 必须是**语义完整的独立句**（以句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**，否则会产生反常识降调假句号）；每句控制在 `18–32` 字口语顺装大白话，序号一律写 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`），避免 10 字连体名词堆砌。
 3. 运行增量声音克隆与广播级混音脚本：
    ```bash
    uv run --with mlx-audio --with scipy --with numpy \
@@ -99,8 +100,8 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
      --prompt "你的演示指令" --duration 25 --out ./assets/app_live_cfr.mp4
    ```
    > 若遇到连续互通相机或静态屏幕导致 `avfoundation` 异常，直接改由用户 `Cmd+Shift+5` 录屏后按「一镜一坐标」裁切接入。
-2. 将漫长的 AI 生成等待帧变速或跳剪为利落的 `30fps CFR` 素材（`-r 30 -pix_fmt yuv420p`）放入 `remotion-course/public/`。
-3. **隐私检查**：在 Remotion 层对侧边栏本机用户名、邮箱或本地路径做干净的编辑部样式遮挡。
+2. **0 拉伸 16:9 录屏铁律**：录屏前先在目标软件里**原生点击「收起侧边栏」**（天然隐藏本机用户名/本地路径，无需后期裁切），再严格按 **16:9 等比裁切**（`crop` 宽高比 `= 1.778`）输出 `1920×1080 30fps CFR`（`-r 30 -pix_fmt yuv420p`）；**绝对禁止**将 `4:3` 或窄裁切画面硬缩放拉宽成 `16:9`！
+3. **macOS 文件夹选择弹窗避坑**：操控 `NSOpenPanel`「仅选文件夹」弹窗时，里面的单个文件天生灰掉不可点；`Shift+Cmd+G` 跳转路径后禁止盲按两次回车，应直接查找并点击右下角蓝色 **`打开`** 按钮（详见 [audio-capture-pitfalls.md](./references/audio-capture-pitfalls.md)）。
 
 ---
 
@@ -140,14 +141,13 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 - [PresenterLayer.tsx](./templates/remotion-kit/PresenterLayer.tsx)：在 `fullscreen`（`1920×1080`）、**固定左下角 `pip_circle`（`276×276`）** 与居中 **`outro_circle`（`460×460`）** 之间丝滑弹簧变形，绝不四角乱跳。
 - [FullscreenAROverlay.tsx](./templates/remotion-kit/FullscreenAROverlay.tsx)：左右磨砂玻璃悬浮卡片 + 脑后 3D 景深渐隐虚线弧 + 流动光点，用于 **开场钩子** 与 **中段福利回切**。
 - [CircleFollowOutro.tsx](./templates/remotion-kit/CircleFollowOutro.tsx)：爆款 **丝滑圆框关注片尾** —— 暗色径向背景、讲师缩入居中白边圆框、红色 `+` 旋缩放闪变为白底红 `✓` + 双层光晕扩散 + **`点赞加关注`** 从左到右点亮（**默认静音 `playSound = false`**，无笨重鼠标箭头、无杂乱放射线条、无廉价合成叮咚音）。
-- [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**关键节点局部放大器 + 逐条闪现大字速查卡** —— `SpotlightMagnifier`（背景轻压暗 + 2.0x–2.4x 局部裁剪放大弹窗 + 连线标注，专治表格标红行/报告/按钮手机端看不清）、`BeatPopChecklist`（口播讲到 3 条口诀时按节奏逐条弹出独立大字卡片 `≥32px`，严禁把 3 条口诀挤进 15px 副标题里）。
+- [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**剪映同款圆形玻璃放大镜 + 逐条闪现大字速查卡** —— **`CircularLoupe`**（默认首选！原画面保持 100% 明亮不压暗，支持实线圆环/虚线圆环、直径 `320–420px`、16:9 零变形等比 `1.65×–2.4×` 放大局部关键字/按钮/标红行）、`BeatPopChecklist`（口播讲到 3 条口诀时按节奏逐条弹出独立大字卡片 `≥32px`，严禁挤进 15px 副标题），以及可选大卡片 `SpotlightMagnifier`。
 
 设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
 1. **3 次全屏 + 圆框片尾节奏**：开场全屏 AR → 左下圆框讲原理/拆解 → 中段速查卡全屏 AR 回切（口诀逐条独立大字闪卡，方便暂停截屏）→ 左下圆框真机实操演示 → **最后 4.5 秒圆框关注收尾**。
-2. **关键画面用「放大器弹窗」，禁止跨切镜头盲画固定坐标圈**：
-   - 遇到关键数据（标红异常行、周报核心段、关键按钮），用 `SpotlightMagnifier` 局部 2x 弹出放大 + 聚光灯压暗背景，不要只做微弱的全屏 `1.15x` 缩放。
-   - **一镜一坐标铁律**：不要把不同裁剪构图的子片段拼进同一个 `<OffthreadVideo>` 再叠加固定坐标的 `HandCircle`（切换子片段时圆圈会漂到空白区！）；每个独立构图必须单独拆 `<Sequence>` 并在渲染前**逐片段抽静帧验证**。
-   - 录屏避免左右黑边柱（Pillarbox），统一按安全比例裁满或统一暖纸底色。
+2. **关键画面用「剪映同款圆形玻璃放大镜」，禁止压暗半屏大黑框或跨切盲画固定坐标圈**：
+   - 遇到关键按钮、标红异常行、报告核心结论，优先用 **`CircularLoupe`** 圆形透镜等比局部放大（保持背景清晰通透，绝不压黑遮挡半屏）；Remotion 录屏容器锁死严格 `16:9`（如 `1712×963` + `objectFit: "contain"`）。
+   - **一镜一坐标铁律**：不要把不同裁剪构图的子片段拼进同一个 `<OffthreadVideo>` 再叠加固定坐标标注；每个独立构图必须单独拆 `<Sequence>` 并在渲染前**逐片段抽静帧验证**。
 3. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
 4. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
 
@@ -180,11 +180,12 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 
 ---
 
-### 阶段 7：爆款波普拼贴封面生成（Muse 直出 —— 禁止用系统字体 CSS 硬拼！）
-**不要**用 HTML/CSS + macOS 系统字体 `PingFang SC` 拼中文爆款封面（字重扁平、信息流点击率低）。直接用 **Muse (`muse4ai` MCP)** 一步直出高点击率成品封面：
+### 阶段 7：爆款波普拼贴封面生成与发布套件（锁定 Meta Muse 直出！）
+**不要**用 HTML/CSS + macOS 系统字体 `PingFang SC` 拼中文爆款封面，也**严禁在 Muse 临时超时（`NOT_ACCEPTED`）时未经用户同意私自降级成其他生图模型**（会破坏合集主页的深炭黑金光波普视觉统一性！遇到 Muse 报错先重试或汇报用户刷新桥接）。
 
 1. 绑定审核通过的数字人角色图或上指姿态图作为 `reference_asset_id`，锁死五官、眼镜、穿搭与标志性配饰。
 2. 套用已实战验证的 [muse_cover_prompt.md](./templates/muse_cover_prompt.md) 爆款封面提示词模板：
-   - **比例**：竖屏信息流用 `3:4`（`1344×1792`，适配抖音 / 小红书 / 视频号），横屏可追加 `16:9`（`2048×1152`，适配 B 站 / 视频号横版）。
-   - **视觉层级**：深炭黑放射星芒背景 → 顶部两行超大漫画海报字（第一行纯白黑边白外框，第二行金黄渐变黑边白外框）→ 居中真人讲师上指手势 + **粗白边模切贴纸轮廓** → 左侧 3 条绿勾卖点胶囊 → 右侧悬浮文件夹/AI 图标贴纸 → 左下感叹号爆炸贴 → 底部双胶囊标签。
-   - 每次生成 **2 个候选版本**，下载 PNG 后用 `read_file` **逐字核对每一个汉字笔画**，确保 100% 零错字、零乱码、人脸零漂移后再交付。
+   - **比例**：竖屏信息流用 `3:4`（`1344×1792`，适配抖音 / 小红书 / 视频号），横屏同步出 `4:3`（`1792×1344`）或 `16:9`（`2048×1152`）。
+   - **视觉层级**：深炭黑放射星芒背景 → 顶部两行超大漫画海报字（第一行纯白黑边白外框，第二行金黄渐变黑边白外框）→ 居中真人讲师上指手势 + **粗白边模切贴纸轮廓** → 左侧 3 条绿勾卖点胶囊 → 右侧悬浮文件夹/AI 图标贴纸 → 左下感叹号爆炸贴（`建议收藏慢学!`，提示词里两行文字间勿写 `/` 斜杠）→ 底部双胶囊标签。
+   - 下载 PNG 后**逐字核对每一个汉字笔画**，确保 100% 零错字、零乱码、人脸零漂移后再交付。
+3. **发布话题标签格式规范**：输出抖音/小红书/视频号发布文案与话题时，`#` 号与文字之间**必须留空格**（例：`# WorkBuddy # AI办公 # 职场效率`），方便用户一键粘贴自动分割；并提醒发布页勾选 **「自主声明 → 内容由AI生成」**。

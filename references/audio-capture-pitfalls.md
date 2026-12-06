@@ -14,9 +14,14 @@
   - `一行代码 → 一航代码` (`háng`), `长按 → 常按` (`cháng`)
 - **Incremental Per-Line Cache**: Store a SHA1 signature (`mood|spoken_text|model`) per line (`*.sig`) so fixing one polyphone regenerates only that 1 line in 2 seconds instead of the entire 90–145s voiceover.
 - **English-Word-Safe Caption Splitting**: When wrapping long Chinese/English sentences (`max_len=19`), never split mid-ASCII token (e.g., never produce `"WorkBu"` / `"ddy"`). Always walk the split index outside contiguous alphanumeric ASCII runs.
-- **Dual-Mood Pacing & Outro SFX Hygiene**:
-  - `hook`: `atempo=1.08`, tight `0.07s` line gap, energetic 124 BPM bed.
-  - `calm`: `atempo=0.955`, natural `0.26s` breathing pause, warm 92 BPM lo-fi Rhodes bed.
+- **Reference Voice Native Speed & Per-Persona Tempo (EP.03 Post-Mortem!)**:
+  - Zero-shot Qwen3-TTS clones the **exact speaking speed** of `ref_audio`! If a fast Douyin-style reference voice already speaks at `>5.2 chars/sec`, layering `atempo=1.08` + `0.07s` gaps makes it sound rushed (`6–7 chars/sec`) with garbled phrasing.
+  - Configure `hook_tempo`, `calm_tempo`, `hook_line_gap`, `calm_line_gap` inside `storyboard.json`'s `voice_clone` block (defaults in `build_audio_tts.py`: `1.02 / 0.94`, gaps `0.22s / 0.34s`, soft `-44dB` silence trim; for fast female references use `0.96 / 0.91`, gaps `0.24s / 0.35s`, or pre-slow `ref_audio` gently to `~4.0 chars/sec`).
+- **Complete-Sentence Phrasing Guardrail (Anti-Ambiguity Rule!)**:
+  - **NEVER split half a sentence across two `lines` at a comma, enumeration pause (`、`), or colon (`：`)** — each independent TTS call ends with falling final intonation + `0.24–0.35s` silence, creating unnatural fake periods mid-thought!
+  - Every item in `lines` MUST be a **complete, self-contained spoken sentence** ending in `。` / `？` / `！` (`18–32` chars).
+  - Avoid dense written modifiers (`粘进写清XX的指令`) and unspaced ordinals (`一设/二绑/三配完`); rewrite into natural spoken clauses (`把指令粘进去，写清……`, `第一，…… / 第二，…… / 第三，……`).
+- **Sidechain Mix & Outro SFX Hygiene**:
   - Sidechain compress BGM against voiceover (`threshold=0.02:ratio=7:attack=12:release=240`) + `alimiter=limit=0.95` → clean `-17 dB` to `-12 dB` broadcast loudness with zero clipping.
   - Keep `CircleFollowOutro` **silent by default (`playSound = false`)** — synthetic sine-bell dings sound artificial over a warm cloned voice; only attach an outro sound if the user supplies a real recorded UI SFX.
 
@@ -26,7 +31,11 @@
 - **Why not ScreenCaptureKit / `screencapture -v`**: Can trigger macOS system recording permission popups mid-capture. Using `cua-driver` (`list_windows`, `set_window_frame`, `bring_to_front`) for exact AX layout + system `ffmpeg -f avfoundation` for pixel capture produces **zero popups**.
 - **Retina 2x Exact Crop**: Multiply logical AX window bounds `(x, y, w, h)` by backing scale `2.0`, round width/height to even integers (`& ~1` for `yuv420p`), and force CFR (`fps=30 -pix_fmt yuv420p`) so Remotion `<OffthreadVideo>` never stutters or drifts.
 - **Speed-Ramping Waits**: When capturing real AI tool execution (e.g., 25s LLM generation), speed-ramp or jump-cut dead waiting frames into a snappy 15–18s clip before importing into `remotion-course/public/`.
-- **Privacy Masking**: Always cover local macOS usernames, email addresses, or private workspace paths visible in app sidebars using a clean editorial mask inside Remotion.
+- **ZERO-STRETCH Exact 16:9 Capture Rule (CRITICAL!)**: Never crop off a sidebar (`1488×1080`, `1.38:1`) and blindly `scale=1920:1080` (`1.78:1`) — that stretches all UI fonts horizontally by 29%! Instead:
+  1. Natively click the app's **collapse-sidebar button** (`收起侧边栏`) BEFORE recording (eliminates sidebar `/Users/...` privacy leaks with zero cropping!).
+  2. Set window to native `16:9` (e.g. `1280×720`) and enforce `crop` ratio `=== 16/9` before `scale=1920:1080`, and use exact `16:9` container + `objectFit: "contain"` in Remotion.
+- **macOS `NSOpenPanel` Choose-Folder Pitfall**: In folder-only dialogs, individual files inside the folder are intentionally greyed out. After `Shift+Cmd+G` + pasting the folder path + `Return`, do **NOT** blindly send a second `Return` — explicitly locate and click the bottom-right blue **`打开` / `Open`** button (or click bottom-right panel offset), then verify the bound folder name appears in the main app form.
+- **Privacy Masking & Clean Cursor**: Park the mouse cursor in an empty corner during static holds so Electron/WebView hover tooltips (e.g. `Markdown Preview`) never photobomb the capture.
 
 ---
 
