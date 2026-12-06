@@ -7,9 +7,9 @@
 2. **Locked `16:9` (`2048×1152`) Waist-Up Studio Desk Hero Frame**:
    - **Why waist-up with visible hands**: Close-up headshots look robotic and expressionless; waist-up desk framing allows natural posture, subtle hand motion, and expressive sign-off waves.
    - **Framing checklist**:
-     - Neutral warm studio wall + wooden desk + subtle laptop corner (matches warm editorial palette).
-     - Leave `≥ 8%` headroom above hair crown (or hair bow/accessories) so fullscreen AR arcs sit comfortably.
-     - Both hands resting naturally on the desk in the start frame.
+     - **Studio background choice**: For modern tech/coding/AI showcase episodes, prefer a **real `50mm f/1.8` dark depth-of-field creator studio** (e.g. cobalt-blue left ambient wash + warm amber bokeh shelves + golden hair rim light) so bright editorial serif typography pops natively with zero matting and zero muddy dark overlays; keep neutral warm walls only for cozy/folksy personas (like Grandma IP).
+     - Leave `≥ 10–12%` headroom above hair crown (or hair bow/accessories) so top labels sit comfortably.
+     - **CRITICAL Hand-Separation Rule (EP.04 Post-Mortem!)**: Prompt explicitly for **`BOTH hands resting naturally and SEPARATELY flat on the wooden desk (NOT clasped or overlapping)`** — clasped/overlapping wrists in the hero frame cause Vidu to swallow one hand into the sleeve during gestures!
      - Record both `asset_id` and `conversation_id` for future episodes & B-roll consistency.
 
 ---
@@ -42,3 +42,6 @@
     - Myth-buster / emphasis (`[13, 16]`): `"cheeky smile with one brief playful dismissive wave of one hand"`
     - Giveaway pop-back (`[115, 118]`): `"warm generous smile, gently opening both palms once toward camera"`
     - Final sign-off (`[end-4, end]`): `"radiant joyful smile, giving one warm friendly wave goodbye"`
+- **No Single-Hand High-Lift Trap (EP.04 Post-Mortem!)**:
+  - **NEVER** issue a mid-video `"one open hand"` / single-hand high-lift cue on a seated desk portrait (especially if hands are near/overlapping or sleeves are dark) — `vidu-s2` frequently swallows the stationary wrist into the sleeve!
+  - Prefer gentle natural head nods / welcoming posture at `[0, 3]`, symmetrical low open-palm gestures above the desk, or leave mid-video beats unscripted so both hands stay 100% anatomically intact. Always spot-check 1 frame per scripted `time_range` before final Remotion render!

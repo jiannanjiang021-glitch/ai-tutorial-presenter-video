@@ -74,11 +74,29 @@ Lessons captured directly from real phone-screen reviews (MANDATORY for all epis
 1. **Checklist / Cheat-Sheet Lines MUST Pop as Separate Large Cards (`BeatPopChecklist`)**:
    - **Anti-pattern**: Cramming 3 spoken key takeaways into a single `15px` subtitle line inside a side AR card — unreadable on phones!
    - **Rule**: Whenever the presenter recites 2–4 key points in a cheat-sheet beat, pop **dedicated large numbered cards (`≥ 32–36px` bold)** one-by-one synced to the exact spoken timestamps (`timed_lines`) so viewers can read and pause-screenshot effortlessly on mobile.
-2. **Jianying-Style Circular Keyword Magnifying Loupe (`CircularLoupe` — DEFAULT PREFERRED!)**:
-   - **Anti-pattern**: Huge rectangular popups covering half the screen with a heavy dimmed/darkened backdrop (`SpotlightMagnifier`) look clunky and obscure screen context.
-   - **Rule**: At key payoff beats (Play/Run button, red anomaly rows, key report findings), keep the background **100% bright & unobstructed** and pop a sleek **circular glass lens (`CircularLoupe`)** directly over the keyword/button:
-     - Diameter: `320–420px`, `borderRadius: "50%"`, subtle curved glass specular highlight, `solid` or `dashed` accent ring (`PALETTE.vermilion` for warnings/buttons, `PALETTE.moss` for results/logs) + compact pill label beside the lens.
-     - Zoom: `1.65×–2.4×` computed strictly at **exact `16:9` source aspect ratio** (`innerH = innerW * 9/16`, zero stretch!).
-     - Always inspect 1 rendered still per loupe BEFORE full MP4 render to guarantee target keywords sit dead-center inside the circle with zero rim clipping.
+2. **Short-Clip Direct In-Place Zoom vs. Dense-UI `CircularLoupe` (EP.04 Refinement!)**:
+   - **Anti-pattern A**: Huge rectangular darkened popups (`SpotlightMagnifier`) feel heavy and dim the screen.
+   - **Anti-pattern B (EP.04 Post-Mortem!)**: Placing a floating `CircularLoupe` in empty whitespace *below/beside* a chat bubble duplicates the exact same sentence twice on screen and clips half the text inside the circle.
+   - **Split Rule**:
+     - **3–5s chat/prompt highlights (DEFAULT for fast cuts)**: Do a **direct in-place smooth camera zoom** on the actual screencast container (`scale 1.0 → 1.52`, `transformOrigin: "50% 24%"` centered across both the user prompt bubble and AI reply) + a tiny non-overlapping top-left pill — zero duplicate text, zero clipped words, 100% clean!
+     - **Dense multi-column spreadsheets / tiny toolbar buttons**: Use **`CircularLoupe`** (`320–420px`, exact `16:9` aspect zoom `1.65×–2.2×`, bright unobstructed background), locked steadily on target keywords (never gliding across empty white space!) and verified via 1 pre-render still.
 3. **One Shot = One Coordinate Space & 0-Stretch Aspect Lock**:
    - Split distinct visual crops into separate `<Sequence>` clips, NEVER share fixed overlay coordinates across layout cuts, keep all screencast containers at exact `16:9` (`1712×963` + `objectFit: "contain"`), and verify zero black bars / zero aspect stretch on pre-render stills!
+
+---
+
+## 8. EP.04 Post-Mortem — Luxury Dark-Studio Zero-Matting Typography, Fast-Cut B-Roll & Headless Chromium Invariants
+
+1. **Zero-Matting Real Dark Studio + Luxury `Songti SC` Serif Framing (Preferred over Beige Wall + Dark Vignette + Alpha Cutout)**:
+   - **Why avoid darkening a pale beige wall**: Layering a translucent black gradient over beige turns the wall muddy grey-brown; adding a transparent WebM foreground cutout also risks 0.4s double-person ghosting during `pip_circle → fullscreen` transitions and softens hair rim light.
+   - **Verified Upgrade**: Generate a real `50mm f/1.8` dark depth-of-field studio hero portrait via Muse (`reference_asset_id`), **skip dark wall vignettes and skip matting completely**, and place oversized high-fashion Chinese Serif typography (**`"Songti SC", "STSong", Georgia, serif`** in luminous ivory `#FFFDF7` or champagne gold `#FFE07D` with soft dark shadow) cleanly in the left/right negative space flanking the presenter. Drop chunky black-bordered corner boxes in favor of ultra-minimal dark hairline capsules — 100% native sharpness, zero ghosting, and 2× faster renders!
+   - *(If true Text-Behind-Person hair occlusion is specifically requested on a pale wall, delay the foreground alpha layer fade-in by `14` frames on `pip_circle → fullscreen` transitions so `PresenterLayer` finishes morphing first with zero double-person ghosting.)*
+2. **High-Density Visual Pacing (Never Hold a Static White App Screen > 3.5s!)**:
+   - Keep plain white chat/software screens to **`2.5–3.5s` brisk flashes** (sped up `2.5×–3.2×` as needed to show typing → send → reply), then **immediately cut back to fullscreen presenter** (with 3 compact step pills) or **real live motion-library B-roll** captured via `ego-browser` (e.g., `Unicorn Studio`, `React Bits`, `Design Spells` cut every `2.0–2.5s`) and full-bleed `16:9` showcase montages (`2.5–3.2s` per site).
+3. **Headless Chromium Remotion Rendering Invariants (MANDATORY — Prevents Solid Color Boxes & Shimmering/Jumping Pills!)**:
+   - **NEVER use `WebkitBackgroundClip: "text"` on dynamically switching headlines**: Headless Chromium occasionally fails to repaint the clip mask and renders a solid orange/gold rectangle! Always use crisp solid `color` + `textShadow` (or vector SVG `<text>`).
+   - **NEVER use `backdropFilter: "blur(...)"` or under-damped `spring()` on floating pills/badges over moving `<OffthreadVideo>`**: Chromium resamples backdrop blur frame-by-frame against the moving video underneath, causing pills to visibly shimmer/jump! Replace with high-opacity solid dark glass (`rgba(12, 14, 20, 0.90–0.92)`) and strictly clamped integer `interpolate` (`Math.round(...)`, settling to `transform: "none"` within 10 frames so badges stay 100% rock-solid).
+4. **Cross-Skill Visual Synergies (`kinetic-motion-web` → Video B-Roll & Quiet-Luxury Taste)**:
+   - **Muse 2K Keyframe → 10s Cinema B-Roll**: When an episode needs watermark-free luxury product/concept B-roll, follow `kinetic-motion-web`'s Track D formula: generate a clean 16:9 2K keyframe via `muse_generate(kind="image")`, animate a 10s clip via `muse_generate(kind="video", reference_asset_id=...)` **explicitly directing the final 3-second settled hero state**, then drop straight into Remotion as crisp B-roll.
+   - **Quiet-Luxury Restraint for Data/Tech Cards**: Pair generous negative space with **at most 1 signature electric accent** (zero rainbow neon slop), high-contrast serif headlines (`Songti SC` / `Instrument Serif`), and `10–11px` uppercase monospace telemetry (`JetBrains Mono`).
+   - **Reusable Local 60fps Showcase Reels**: Existing local showcases (`/cinema`, `/aura`, `/coca-cola`, `/` in `kinetic-motion-web`, especially `/cinema` `AUTO PLAY` and `?demo=1` clean mode) provide instant zero-cost 16:9 showcase footage for AI web/design episodes.

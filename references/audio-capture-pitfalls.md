@@ -16,7 +16,8 @@
 - **English-Word-Safe Caption Splitting**: When wrapping long Chinese/English sentences (`max_len=19`), never split mid-ASCII token (e.g., never produce `"WorkBu"` / `"ddy"`). Always walk the split index outside contiguous alphanumeric ASCII runs.
 - **Reference Voice Native Speed & Per-Persona Tempo (EP.03 Post-Mortem!)**:
   - Zero-shot Qwen3-TTS clones the **exact speaking speed** of `ref_audio`! If a fast Douyin-style reference voice already speaks at `>5.2 chars/sec`, layering `atempo=1.08` + `0.07s` gaps makes it sound rushed (`6–7 chars/sec`) with garbled phrasing.
-  - Configure `hook_tempo`, `calm_tempo`, `hook_line_gap`, `calm_line_gap` inside `storyboard.json`'s `voice_clone` block (defaults in `build_audio_tts.py`: `1.02 / 0.94`, gaps `0.22s / 0.34s`, soft `-44dB` silence trim; for fast female references use `0.96 / 0.91`, gaps `0.24s / 0.35s`, or pre-slow `ref_audio` gently to `~4.0 chars/sec`).
+  - Configure `hook_tempo`, `calm_tempo`, `hook_line_gap`, `calm_line_gap` inside `storyboard.json`'s `voice_clone` block (defaults in `build_audio_tts.py`: `1.02 / 0.94`, gaps `0.22s / 0.34s`, soft `-44dB` silence trim).
+  - **Anti-Double-Slowing Guardrail (EP.04 v2 Benchmark!)**: Never aggressively pre-slow `ref_audio` (e.g. `0.84×`) AND ALSO stack `calm_tempo: 0.91` + long `0.35s` gaps — cumulative `~0.76×` sounds sluggish for punchy short-form videos. For fast `~6.0 chars/sec` Douyin female references, the verified crisp sweet spot is gentle `0.94×` ref pre-slow + `hook_tempo: 1.04`, `calm_tempo: 0.99`, `hook_line_gap: 0.14`, `calm_line_gap: 0.18`, `hook_act_gap: 0.28`, `calm_act_gap: 0.34` (~`57s` snappy pacing, zero swallowed syllables).
 - **Complete-Sentence Phrasing Guardrail (Anti-Ambiguity Rule!)**:
   - **NEVER split half a sentence across two `lines` at a comma, enumeration pause (`、`), or colon (`：`)** — each independent TTS call ends with falling final intonation + `0.24–0.35s` silence, creating unnatural fake periods mid-thought!
   - Every item in `lines` MUST be a **complete, self-contained spoken sentence** ending in `。` / `？` / `！` (`18–32` chars).
@@ -35,7 +36,7 @@
   1. Natively click the app's **collapse-sidebar button** (`收起侧边栏`) BEFORE recording (eliminates sidebar `/Users/...` privacy leaks with zero cropping!).
   2. Set window to native `16:9` (e.g. `1280×720`) and enforce `crop` ratio `=== 16/9` before `scale=1920:1080`, and use exact `16:9` container + `objectFit: "contain"` in Remotion.
 - **macOS `NSOpenPanel` Choose-Folder Pitfall**: In folder-only dialogs, individual files inside the folder are intentionally greyed out. After `Shift+Cmd+G` + pasting the folder path + `Return`, do **NOT** blindly send a second `Return` — explicitly locate and click the bottom-right blue **`打开` / `Open`** button (or click bottom-right panel offset), then verify the bound folder name appears in the main app form.
-- **Privacy Masking & Clean Cursor**: Park the mouse cursor in an empty corner during static holds so Electron/WebView hover tooltips (e.g. `Markdown Preview`) never photobomb the capture.
+- **Privacy Masking & Clean Cursor**: Enable `ctrl.begin_session(smooth_cursor=True)` (uses `cua-driver 0.28+` physics smooth glide + `idle_hide_ms=900` auto-fade so tooltips never photobomb captures), and use `ctrl.wait_for_element(...)` (`verify_state`) instead of brittle blind `time.sleep(...)`. When recording, pass `trajectory_dir` to `ScreenRecorder` so `loupe_coords.json` + `click.png` auto-export exact `1920×1080` coordinates for Remotion `CircularLoupe`. If `avfoundation` drops frames or conflicts with Continuity Camera, switch to `backend="cua_native"` (daemon-owned macOS 15+ ScreenCaptureKit + exact 16:9 post-crop).
 
 ---
 

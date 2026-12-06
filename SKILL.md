@@ -71,7 +71,7 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
    截取 `5–8` 秒干净单人干声（剔除多余音效或第二人说话），并确保 `ref_text` 逐字准确。
 2. **开拍前防题材重合 + 编写口语完整句 `storyboard.json`**（模板：[storyboard.example.json](./templates/storyboard.example.json)）：
    - **题材防重合**：开拍前先核对 `PROJECT_MEMORY.md`，相邻集数严禁复用同类表格/演示题材（例如上集用销售业绩表，下集改用五部门工作进度/卡点日报）。
-   - **参考干声原速体检**：零样本克隆会 1:1 复刻参考干声语速！若参考干声原速超过 `5.2 字/秒`（如快节奏抖音喊麦口播），先将参考干声柔和降速至 `~4.0–4.4 字/秒` 再克隆，或在 `voice_clone` 里配置专属 `hook_tempo` / `calm_tempo`（如偏快女声设 `0.96 / 0.91`）与自然句间停顿（`hook_line_gap: 0.24` / `calm_line_gap: 0.35`）。
+   - **参考干声原速体检（防双重猛降速）**：零样本克隆会 1:1 复刻参考干声语速！若参考干声原速高达 `~6.0 字/秒`，**切勿既把参考音降到 `0.84×` 又叠 `calm_tempo: 0.91`**（累计 `0.76×` 会拖沓）；实测爆款甜点为参考音轻降 **`0.94×`** + `hook_tempo: 1.04 / calm_tempo: 0.99` + 紧停顿 `hook_line_gap: 0.14 / calm_line_gap: 0.18`。
    - **完整句防断句歧义铁律**：每条 `lines` 必须是**语义完整的独立句**（以句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**，否则会产生反常识降调假句号）；每句控制在 `18–32` 字口语顺装大白话，序号一律写 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`），避免 10 字连体名词堆砌。
 3. 运行增量声音克隆与广播级混音脚本：
    ```bash
@@ -92,11 +92,12 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 
 ### 阶段 2：真机桌面软件录屏（`cua-driver` AX 操控 + `ffmpeg avfoundation`）
 能录真实 macOS 软件就绝不用假 UI 占位图；禁用容易触发 macOS 录屏权限弹窗的 ScreenCaptureKit。
-1. 直接调用或 `import` [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py)（内置 `CuaAppController`：自动读取 AX 控件树 `get_window_state`、带 `pid/window_id/element_token` 精准点击、`clipboard_write` + `hotkey(keys=["cmd","v"])` 一步粘贴、AX 查找「发送」按钮，以及**自动检测 `Capture screen 0` 设备号**防 iPhone 连续互通相机挤占索引）：
+1. 直接调用或 `import` [cua_ffmpeg_capture.py](./scripts/cua_ffmpeg_capture.py)（v2 升级版，内置 `CuaAppController` + `ScreenRecorder`：默认 `background` 后台优先阶梯操作不抢键鼠、**`verify_state` / `wait_for_element` 确定性等待替代盲等 `time.sleep`**、**`begin_session(smooth_cursor=True)` 物理平滑弧线虚拟光标 + `idle_hide_ms` 自动隐身**、**`start_trajectory()` 自动导出 `click.png` 与 Remotion `CircularLoupe` 1080p 精准坐标 `loupe_coords.json`**，以及**0 拉伸 16:9 裁切**双录屏后端 `--backend ffmpeg` / `cua_native`）：
    ```bash
    python3 scripts/cua_ffmpeg_capture.py \
      --app "WorkBuddy" --app-path /Applications/WorkBuddy.app \
-     --x 40 --y 40 --w 1152 --h 760 --screen-index auto \
+     --x 40 --y 40 --w 1280 --h 720 --screen-index auto \
+     --smooth-cursor --trajectory-dir ./build/traj \
      --prompt "你的演示指令" --duration 25 --out ./assets/app_live_cfr.mp4
    ```
    > 若遇到连续互通相机或静态屏幕导致 `avfoundation` 异常，直接改由用户 `Cmd+Shift+5` 录屏后按「一镜一坐标」裁切接入。
@@ -108,7 +109,7 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 ### 阶段 3：锁定真人感数字人 IP 与书桌定妆照（Muse）
 1. **全新原创 IP 先出 3 视图设定表**：通过 `muse4ai` MCP 生成一张 `2048×1152` 真人感三视图（正面 / 45° / 侧面），提示词务必明确 **纪实真人人像摄影、正常 1:7 成人头身比例、自然皮肤纹理、禁止 Q 版 / 大头娃娃 / 卡通化**。用户确认后记下 `asset_id` 作为后续所有定妆照和封面的唯一身份锚点。
 2. 绑定该 `reference_asset_id`，生成 **1 张高清 `16:9`（`2048×1152`）腰部以上书桌定妆首帧**（`assets/hero_firstframe.jpg`）：
-   - **构图铁律**：腰部以上取景，**双手自然放在木质书桌上**，背景暖色干净匹配编辑部配色，平视镜头，头顶（或头饰上方）留出 `≥ 8%` 安全空间给全屏 AR 弧线。
+   - **构图铁律**：腰部以上取景，**双手自然分开平放木质书桌上（绝不交叉叠放，从源头防 Vidu 吞手）**；现代科技/建站类优先生成 **50mm 真实深色景深工作室背景**（如蓝琥珀冷暖光 + 发丝轮廓光，天然承托亮色排版、零抠像不发虚），平视镜头，头顶留出 `≥ 10–12%` 安全空间。
    - 先锁死定妆照再做动态，确保全片五官、服饰、灯光零漂移。
 
 ---
@@ -117,8 +118,7 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 高速一次成片（90–145 秒连续 720p 视频仅需 2.5–3.5 分钟，约 1 积分/秒，无循环接缝；完整 API 说明见 [digital-human-providers.md](./references/digital-human-providers.md)）：
 
 1. 对齐 `timeline.json` 关键情绪节点编写 **稀疏 3–4 节点反重复 `vidu_timeline.json`**（模板：[vidu_timeline.example.json](./templates/vidu_timeline.example.json)）：
-   - **反重复核心铁律**：**绝对禁止**拉长单个 `time_range`（>5 秒）或把整条视频填满动作！长区间会导致 `vidu-s2` 机械循环同一个手势。
-   - 保持 **80–90% 时间留白**，让 Vidu 根据语音韵律自然驱动轻微点头和呼吸微动，只在 3–4 个高潮点放 **3 秒短动作**（开场打招呼、破除误区摆手、送手册摊手、结尾微笑挥手）。
+   - **防重复与防吞手核心铁律**：**绝对禁止**拉长单个 `time_range`（>5 秒）或把整条视频填满动作；**严禁对桌面双手定妆照下发 `"one open hand"` 单手高举指令**（易导致另一只手被吞进袖口）。保持 **80–90% 时间留白**，仅在 3–4 个高潮点放 **3 秒对称轻摊手 / 温和点头 / 结尾挥手** 短动作，并对每个动作时间点抽帧验手。
 2. 运行 [vidu_avatar_generate.py](./scripts/vidu_avatar_generate.py)：
    ```bash
    export VIDU_API_KEY="vda_..." # 或一次性存入 ~/.config/vidu/api_key
@@ -144,10 +144,11 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 - [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**剪映同款圆形玻璃放大镜 + 逐条闪现大字速查卡** —— **`CircularLoupe`**（默认首选！原画面保持 100% 明亮不压暗，支持实线圆环/虚线圆环、直径 `320–420px`、16:9 零变形等比 `1.65×–2.4×` 放大局部关键字/按钮/标红行）、`BeatPopChecklist`（口播讲到 3 条口诀时按节奏逐条弹出独立大字卡片 `≥32px`，严禁挤进 15px 副标题），以及可选大卡片 `SpotlightMagnifier`。
 
 设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
-1. **3 次全屏 + 圆框片尾节奏**：开场全屏 AR → 左下圆框讲原理/拆解 → 中段速查卡全屏 AR 回切（口诀逐条独立大字闪卡，方便暂停截屏）→ 左下圆框真机实操演示 → **最后 4.5 秒圆框关注收尾**。
-2. **关键画面用「剪映同款圆形玻璃放大镜」，禁止压暗半屏大黑框或跨切盲画固定坐标圈**：
-   - 遇到关键按钮、标红异常行、报告核心结论，优先用 **`CircularLoupe`** 圆形透镜等比局部放大（保持背景清晰通透，绝不压黑遮挡半屏）；Remotion 录屏容器锁死严格 `16:9`（如 `1712×963` + `objectFit: "contain"`）。
-   - **一镜一坐标铁律**：不要把不同裁剪构图的子片段拼进同一个 `<OffthreadVideo>` 再叠加固定坐标标注；每个独立构图必须单独拆 `<Sequence>` 并在渲染前**逐片段抽静帧验证**。
+1. **高密度快切 + 3 次全屏 + 圆框片尾节奏**：单调白色软件界面**停留 `≤ 3.5s`**即切回全屏真人讲解或穿插 `ego-browser` 实录的**真实动效参考站 B-roll**（`2.0–2.5s/镜`快切）、Muse 2K 首帧→10 秒电影级过场 B-roll 或多成品 `16:9` 蒙太奇；真实暗调工作室直接用 **`Songti SC` 高定衬线体** + 单一电光主色排在人物左右留白区（零抠像原生锐利、去笨重黑框）；最后 4.5 秒静音圆框关注收尾。
+2. **短镜头原位推镜放大 vs 密集表格 `CircularLoupe`**：
+   - `3–5s` 对话/提示词强调优先用**原画面直接平滑推镜放大**（`scale 1.0 → 1.52`，居中锁定气泡与回复，杜绝空白处飘独立圆框导致同一句话重复与裁字）；密集多列表格/小按钮再启用 **`CircularLoupe`** 圆形透镜。
+   - **无头 Chromium 渲染铁律**：大字严禁 `WebkitBackgroundClip: "text"`（会变实心色块）；动态视频上方悬浮胶囊**严禁 `backdropFilter: "blur(...)"` 与弱阻尼 `spring`**（会随底片闪跳抖动），统一用高不透明纯色深底（`rgba(12,14,20,0.92)`）+ 严格截断整数 `interpolate`（落地锁死 `transform: "none"`）。
+   - **一镜一坐标铁律**：不同裁剪构图的子片段拆独立 `<Sequence>` 并逐片段抽静帧验证；录屏容器锁死严格 `16:9`（`1712×963` + `objectFit: "contain"`）。
 3. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
 4. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
 
