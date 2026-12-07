@@ -26,3 +26,12 @@
    - 转场与音效节拍（3–5 帧闪现 / 纸裂 / 翻转 / `叮/咚` 节奏点）
    - 封面视觉 DNA
 3. **落盘新卡**：按同格式新增 `references/style-vault/<slug>.md` 并登记到上表；可复用的新 Remotion 动效模块顺手抽离至 `templates/remotion-kit/`。
+
+---
+
+## 跨窗口联动通道：抖音收藏自动候选箱（`_inbox/`）
+
+- **本地共享目录（已 `.gitignore`，不污染 GitHub 正式库）**：`references/style-vault/_inbox/`
+  - `seen.json`：由「抖音CLI运营管家」维护增量微秒游标 `last_min_time_us` 与已处理/跳过 `aweme_id` 账本；
+  - `YYYYMMDD_<aweme_id>_<作者>.md`：管家全自动智能筛（方案 A）后生成的双维灵感卡（口播钩子文本 + `2fps` 开场/空间/转场/色彩视觉拆解 + `thumbs/` 联系表路径）；
+- **转正机制**：视频制作窗口开拍前自动读取 `_inbox/` 推荐给用户；**只有真正在正片里用上并获用户验收满意的灵感，才正式转正为 `references/style-vault/<slug>.md` 并提交 GitHub**。

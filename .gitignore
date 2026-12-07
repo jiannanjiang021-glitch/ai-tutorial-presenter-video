@@ -1,5 +1,3 @@
-__pycache__/
-*.py[cod]
+# Keep unverified daily Douyin favorite inbox cards & temp thumbnails local until promoted
+references/style-vault/_inbox/
 .DS_Store
-.env
-*.local

@@ -53,9 +53,9 @@ which ffmpeg ffprobe pnpm uv cua-driver
 ### 阶段 0：风格基因路由与参考片拆解（开拍前必做！）
 本 Skill 采用 **「中立工程底座 + 可生长的审美基因库（`references/style-vault/`）」** 解耦架构，避免所有视频长成同一个模板：
 1. **选择本次视频感觉（三选一）**：
-   - **调用现役风格卡**：从 [style-vault/README.md](./references/style-vault/README.md) 挑选已实战验证的风格卡（如 `zen-viral-office` 高网感职场爽片 / `quiet-luxury-tech` 暗调高定科技美学 / `warm-editorial-story` 暖纸手绘亲民科普）；
-   - **现拆一条用户新给的参考片（养库）**：按 **2fps 抽取前 12 秒 + 1fps 抽全片**（交由只读子代理拆解开场空间变化、色彩字体、景别、转场与节奏），直接照新感觉执行，并按需沉淀为下一张风格卡；
-   - **跨卡自由混搭**：自由组合「出镜方式 × 视觉皮肤 × 证据 B-roll × 封面风格」，组件积木全在 `templates/remotion-kit/` 中立复用。
+   - **先扫候选灵感收件箱**：检查 `references/style-vault/_inbox/` 是否有「抖音CLI运营管家」近期从用户抖音收藏自动拆解的新灵感卡，若有则主动列出前 2–3 条供用户挑选；实战验收满意后再转正到正式 `style-vault/`；
+   - **调用现役风格卡**：从 [style-vault/README.md](./references/style-vault/README.md) 挑选已实战验证的风格卡（如 `zen-viral-office` / `quiet-luxury-tech` / `warm-editorial-story`）；
+   - **现拆参考片或跨卡混搭**：按 **2fps 抽取前 12 秒 + 1fps 抽全片** 交由只读子代理拆解，自由组合「出镜 × 皮肤 × 证据 B-roll × 封面」。
 ```bash
 ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:v 1 -q:v 2 ref_opening_12s_2fps.jpg
 ```
