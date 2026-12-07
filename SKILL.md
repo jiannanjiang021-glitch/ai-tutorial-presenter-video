@@ -50,14 +50,15 @@ which ffmpeg ffprobe pnpm uv cua-driver
 > 2. **零引流词红线（ASR 语音 + OCR 画面 + 封面同审）**：**严禁**出现 `评论区留言/扣1 + 免费领/免费发/不收费/直接带走`、`加V/私信发你/微信` 等词组合！把 `发微信打字` 改为 `手机打字聊天`。
 > 3. **高收藏合规替代**：把福利段改为 **「暂停截屏速查卡」**（`"怕记不住直接暂停截屏存下来"`），互动改为纯讨论提问（`"评论区说说你最头疼哪种表格"`）；长图文清单请直接发公开图文作品放合集/主页置顶。
 
-### 阶段 0：参考视频拆解（当需要复刻参考片节奏时）
-写代码前，先按 **1fps 抽取参考视频前 24 秒** —— 稀疏的整片 16 宫格会漏掉开场高频全屏切换镜头！
+### 阶段 0：风格基因路由与参考片拆解（开拍前必做！）
+本 Skill 采用 **「中立工程底座 + 可生长的审美基因库（`references/style-vault/`）」** 解耦架构，避免所有视频长成同一个模板：
+1. **选择本次视频感觉（三选一）**：
+   - **调用现役风格卡**：从 [style-vault/README.md](./references/style-vault/README.md) 挑选已实战验证的风格卡（如 `zen-viral-office` 高网感职场爽片 / `quiet-luxury-tech` 暗调高定科技美学 / `warm-editorial-story` 暖纸手绘亲民科普）；
+   - **现拆一条用户新给的参考片（养库）**：按 **2fps 抽取前 12 秒 + 1fps 抽全片**（交由只读子代理拆解开场空间变化、色彩字体、景别、转场与节奏），直接照新感觉执行，并按需沉淀为下一张风格卡；
+   - **跨卡自由混搭**：自由组合「出镜方式 × 视觉皮肤 × 证据 B-roll × 封面风格」，组件积木全在 `templates/remotion-kit/` 中立复用。
 ```bash
-ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:v 1 -q:v 2 ref_opening_24s.jpg
+ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:v 1 -q:v 2 ref_opening_12s_2fps.jpg
 ```
-开工前先和用户锁定两项核心视觉决策：
-1. **配色体系**（默认：暖纸编辑部风 `#F6F1E7` / 墨黑 `#181614` / 朱红 `#D94A2A` / 苔绿 `#1F6B4E`，或按需切换深色科技风）。
-2. **出镜编排**（默认：3 次全屏 AR 节点 + 固定左下圆框画中画 + 结尾圆框关注动效）。
 
 ---
 
@@ -72,7 +73,7 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 2. **开拍前防题材重合 + 编写口语完整句 `storyboard.json`**（模板：[storyboard.example.json](./templates/storyboard.example.json)）：
    - **题材防重合**：开拍前先核对 `PROJECT_MEMORY.md`，相邻集数严禁复用同类表格/演示题材（例如上集用销售业绩表，下集改用五部门工作进度/卡点日报）。
    - **参考干声原速体检（防双重猛降速）**：零样本克隆会 1:1 复刻参考干声语速！若参考干声原速高达 `~6.0 字/秒`，**切勿既把参考音降到 `0.84×` 又叠 `calm_tempo: 0.91`**（累计 `0.76×` 会拖沓）；实测爆款甜点为参考音轻降 **`0.94×`** + `hook_tempo: 1.04 / calm_tempo: 0.99` + 紧停顿 `hook_line_gap: 0.14 / calm_line_gap: 0.18`。
-   - **完整句防断句歧义铁律**：每条 `lines` 必须是**语义完整的独立句**（以句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**，否则会产生反常识降调假句号）；每句控制在 `18–32` 字口语顺装大白话，序号一律写 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`），避免 10 字连体名词堆砌。
+   - **完整句防断句歧义与口语承接铁律**：每条 `lines` 必须是**语义完整的独立句**（句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**）；每句 `18–32` 字口语顺装大白话，段落间必须有自然承接过渡（绝不跳戏或一句塞满三个操作），含英文/昵称人设名（如 `yoyo学姐`）通过 `--pronunciation-json` 映射自然读音（`{"yoyo": "悠悠"}`）而字幕保留原样，序号用 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`）。
 3. 运行增量声音克隆与广播级混音脚本：
    ```bash
    uv run --with mlx-audio --with scipy --with numpy \
@@ -141,15 +142,19 @@ ffmpeg -y -v error -t 24 -i <ref.mp4> -vf "fps=1,scale=480:-1,tile=6x4" -frames:
 - [PresenterLayer.tsx](./templates/remotion-kit/PresenterLayer.tsx)：在 `fullscreen`（`1920×1080`）、**固定左下角 `pip_circle`（`276×276`）** 与居中 **`outro_circle`（`460×460`）** 之间丝滑弹簧变形，绝不四角乱跳。
 - [FullscreenAROverlay.tsx](./templates/remotion-kit/FullscreenAROverlay.tsx)：左右磨砂玻璃悬浮卡片 + 脑后 3D 景深渐隐虚线弧 + 流动光点，用于 **开场钩子** 与 **中段福利回切**。
 - [CircleFollowOutro.tsx](./templates/remotion-kit/CircleFollowOutro.tsx)：爆款 **丝滑圆框关注片尾** —— 暗色径向背景、讲师缩入居中白边圆框、红色 `+` 旋缩放闪变为白底红 `✓` + 双层光晕扩散 + **`点赞加关注`** 从左到右点亮（**默认静音 `playSound = false`**，无笨重鼠标箭头、无杂乱放射线条、无廉价合成叮咚音）。
-- [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**剪映同款圆形玻璃放大镜 + 逐条闪现大字速查卡** —— **`CircularLoupe`**（默认首选！原画面保持 100% 明亮不压暗，支持实线圆环/虚线圆环、直径 `320–420px`、16:9 零变形等比 `1.65×–2.4×` 放大局部关键字/按钮/标红行）、`BeatPopChecklist`（口播讲到 3 条口诀时按节奏逐条弹出独立大字卡片 `≥32px`，严禁挤进 15px 副标题），以及可选大卡片 `SpotlightMagnifier`。
+- [MagnifierCallout.tsx](./templates/remotion-kit/MagnifierCallout.tsx)：**剪映同款圆形玻璃放大镜 + 逐条闪现大字速查卡**（`CircularLoupe` / `BeatPopChecklist` / `SpotlightMagnifier`）。
+- [MessageExplosionOverlay.tsx](./templates/remotion-kit/MessageExplosionOverlay.tsx)：**纯代码消息爆炸与通知喷泉组件** —— 3D 透视深色玻璃来电/飞书悬浮窗 + `@杭州沐林` 同款加速 `嘟嘟嘟` 白底气泡铺屏 + 金光扫描线清屏 + `@思宇同学` 同款 iOS 白色通知条抛物线物理喷泉（内联矢量 SVG 图标、0 错字、0 积分、无 `backdropFilter` 闪跳）。
 
 设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
-1. **高密度快切 + 3 次全屏 + 圆框片尾节奏**：单调白色软件界面**停留 `≤ 3.5s`**即切回全屏真人讲解或穿插 `ego-browser` 实录的**真实动效参考站 B-roll**（`2.0–2.5s/镜`快切）、Muse 2K 首帧→10 秒电影级过场 B-roll 或多成品 `16:9` 蒙太奇；真实暗调工作室直接用 **`Songti SC` 高定衬线体** + 单一电光主色排在人物左右留白区（零抠像原生锐利、去笨重黑框）；最后 4.5 秒静音圆框关注收尾。
-2. **短镜头原位推镜放大 vs 密集表格 `CircularLoupe`**：
-   - `3–5s` 对话/提示词强调优先用**原画面直接平滑推镜放大**（`scale 1.0 → 1.52`，居中锁定气泡与回复，杜绝空白处飘独立圆框导致同一句话重复与裁字）；密集多列表格/小按钮再启用 **`CircularLoupe`** 圆形透镜。
-   - **无头 Chromium 渲染铁律**：大字严禁 `WebkitBackgroundClip: "text"`（会变实心色块）；动态视频上方悬浮胶囊**严禁 `backdropFilter: "blur(...)"` 与弱阻尼 `spring`**（会随底片闪跳抖动），统一用高不透明纯色深底（`rgba(12,14,20,0.92)`）+ 严格截断整数 `interpolate`（落地锁死 `transform: "none"`）。
-   - **一镜一坐标铁律**：不同裁剪构图的子片段拆独立 `<Sequence>` 并逐片段抽静帧验证；录屏容器锁死严格 `16:9`（`1712×963` + `objectFit: "contain"`）。
-3. **画中画零遮挡**：放大展示软件左下角按钮时，不挪动圆框讲师，而是将放大后的录屏舞台向中右侧平移（`translate(+290px, -145px) scale(1.56)`）。
+1. **【Z嗯】黄金三秒空间变化 + 严禁抽象玄幻隐喻 B-roll**：
+   - 开场前 6 秒按口播子句制造清晰空间变化（**悬疑慢推镜放大 → 暗网格白边缩框平面坍缩 + 贴纸 → 纯代码 3D 消息炸屏 + 金光清屏 → 全屏爆发回切**），每帧严格**唯一视觉焦点**，入场用 `3–5` 帧干脆「闪现」；
+   - **字面秒懂铁律**：办公/软件实操视频**严禁塞入脱离语境的抽象 3D 玻璃/激光/科幻隐喻 B-roll**（观众只会云里雾里）；消息炸屏、弹窗催表等视觉爆点一律用纯代码组件（`MessageExplosionOverlay.tsx`）或 `ego-browser` 真实动效成品，0.2 秒看懂；
+   - **核心实操可读性优先**：仅静态无聊白屏限时 `≤ 3.5s` 快闪；需要看清对话/表格的核心真机步骤保持 **`1.0×–1.45×` 舒缓可读**，绝不 `2.7×` 瞎快放或切碎成 14 刀。
+2. **立体弹出放大聚光框（Pop-Out Spotlight）+ 瑞士网格四零遮挡**：
+   - 录屏采用 **瑞士网格非对称左轨布局**（右侧 `left: 344, top: 44, width: 1528, height: 860` 0 拉伸 16:9 录屏窗 + 左侧 `left: 44` 深色眉标轨与左下 `pip_circle` 上下对齐），彻底杜绝录屏、圆框、角标与底部字幕互相遮挡；
+   - 突出具体对话气泡/错误标红/按钮时，**底层压暗至 `32%`，框内高清画面原位弹性立体跃出放大（`1.32×–1.65×`）** + 动态滚动虚线描边 + 贴边大字提示胶囊（**务必先出 10% 网格坐标图实测 `(x%, y%, w%, h%)`**，再抽静帧核验零裁切）；
+   - **无头 Chromium 渲染铁律**：大字严禁 `WebkitBackgroundClip: "text"`（会变实心色块）；动态视频上方悬浮胶囊**严禁 `backdropFilter: "blur(...)"` 与弱阻尼 `spring`**（会随底片闪跳抖动），统一用高不透明纯色深底（`rgba(10,12,18,0.94)`）+ 严格截断整数 `interpolate`。
+3. **真实暗调工作室零抠像 + 静音圆框收尾**：选用 50mm 真实深色景深工作室定妆照后，直接用 `Songti SC` 衬线巨字排在人物左右安全留白区（顶部细标 `top: 14` 避开头顶，步骤胶囊 `bottom: 208` 压在深色衣领上避开双手），最后 `4.5s` 静音圆框点赞关注收尾。
 4. **无黑底描边字幕**：白色粗体 PingFang SC + `2.6px #181614` 外描边（`paintOrder: "stroke fill"`）+ 柔和投影，拒绝厚重黑条遮挡画面。
 
 ---

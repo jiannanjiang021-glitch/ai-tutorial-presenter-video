@@ -25,7 +25,7 @@
   - `image`: `ssupload:?id=...` (hero portrait)
   - `audio`: `ssupload:?id=...` (128k MP3 of full `master_audio.wav` or `voiceover.wav`)
   - `resolution`: `"720p"` (falls back to `"540p"` automatically if needed)
-  - `timeline`: JSON-stringified `{"actions": [{"text": "...", "time_range": [start, end]}]}`
+  - `timeline`: **STRICTLY** JSON-stringified `{"actions": [{"text": "...", "time_range": [start, end]}]}` (integer second bounds! Never use `"timeline"` key or `"0.5-3.5"` string ranges, which triggers Vidu `InternalServiceFailure`).
 - **Polling**: `GET /ent/v2/tasks/{task_id}/creations` every 5s until `state == "success"`.
 - **Proven benchmarks**:
   - Full **90.03s continuous 720p one-shot video**: finished in **148.5s (2.5 min)** for **91 credits (~1 credit/sec)**.
@@ -39,7 +39,7 @@
   - Leave **~80–90% of the video unscripted (blank)** — Vidu automatically drives natural, restrained head nods and relaxed breathing/hand micro-motion directly from the audio cadence.
   - Place **only 3–4 short 3-second accent actions** on peak emotional beats:
     - Opening hook (`[0, 3]`): `"raise eyebrows playfully and open both hands briefly while leaning slightly forward"`
-    - Myth-buster / emphasis (`[13, 16]`): `"cheeky smile with one brief playful dismissive wave of one hand"`
+    - Mid-video emphasis (`[57, 60]`): `"warm confident smile, gently opening both palms slightly above the wooden desk toward viewer then resting cleanly apart"`
     - Giveaway pop-back (`[115, 118]`): `"warm generous smile, gently opening both palms once toward camera"`
     - Final sign-off (`[end-4, end]`): `"radiant joyful smile, giving one warm friendly wave goodbye"`
 - **No Single-Hand High-Lift Trap (EP.04 Post-Mortem!)**:

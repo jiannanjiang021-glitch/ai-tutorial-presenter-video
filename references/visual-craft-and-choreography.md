@@ -100,3 +100,34 @@ Lessons captured directly from real phone-screen reviews (MANDATORY for all epis
    - **Muse 2K Keyframe → 10s Cinema B-Roll**: When an episode needs watermark-free luxury product/concept B-roll, follow `kinetic-motion-web`'s Track D formula: generate a clean 16:9 2K keyframe via `muse_generate(kind="image")`, animate a 10s clip via `muse_generate(kind="video", reference_asset_id=...)` **explicitly directing the final 3-second settled hero state**, then drop straight into Remotion as crisp B-roll.
    - **Quiet-Luxury Restraint for Data/Tech Cards**: Pair generous negative space with **at most 1 signature electric accent** (zero rainbow neon slop), high-contrast serif headlines (`Songti SC` / `Instrument Serif`), and `10–11px` uppercase monospace telemetry (`JetBrains Mono`).
    - **Reusable Local 60fps Showcase Reels**: Existing local showcases (`/cinema`, `/aura`, `/coca-cola`, `/` in `kinetic-motion-web`, especially `/cinema` `AUTO PLAY` and `?demo=1` clean mode) provide instant zero-cost 16:9 showcase footage for AI web/design episodes.
+
+---
+
+## 9. EP.05 Post-Mortem — 【Z嗯】 Spatial Editing, Pop-Out Magnified Spotlights, Pure-Code Message Explosions & Anti-Abstract-B-Roll Iron Law
+
+Hard-won creative & engineering upgrades distilled from EP.05 (v1 → v4) real-viewer reviews + 6 viral Douyin teardowns:
+
+1. **NEVER Insert Abstract Sci-Fi Metaphor B-Roll in Practical Office/Software Videos**:
+   - **Anti-pattern (EP.05 v1)**: Generating abstract floating glass tiles or molten-gold lasers piercing frosted walls via AI video makes viewers confused ("云里雾里 — what does a glowing glass brick have to do with Feishu?").
+   - **Iron Law**: Every cut and visual gag MUST be **100% literal and self-explanatory within 0.2 seconds** (real app UI, real workplace notifications/calls/spreadsheets, or literal relatable workplace scenes). Reserve abstract cinema B-roll strictly for luxury product/web-design showcases (like EP.04).
+2. **Pure-Code `<MessageExplosionOverlay />` Beats AI Video for Notification/Popup Storms (`templates/remotion-kit/MessageExplosionOverlay.tsx`)**:
+   - **Why**: AI video turns "message explosion" into plastic 3D `99+` coin spam or garbled English logos. Pure Remotion React + inline SVG app icons (`Feishu`, `DingTalk`, `Sheet`, `Mail`, `Incoming Call`) delivers razor-sharp Chinese workplace copy (`"方案调整好了吗?"`, `"到公司加班!!!"`), 0 credits, 60fps determinism, and audio-locked `"嘟嘟嘟"` pitch-escalating pop SFX + golden WorkBuddy scan-line clear!
+   - **Two battle-tested modes**:
+     - `Ep05SpatialCascadeExplosion`: Composites directly over the live studio presenter — 4 perspective-tilted (`rotateY ±16°`) dark-glass VisionOS banners & pulsing incoming-call HUD flanking her without covering her face, escalating into 16 rapid-fire `@杭州沐林` white comment pills + golden sweep wipe.
+     - `Ep05FountainBurstStage`: `@思宇同学`-style dark lockscreen stacking 4 crisp light-mode iOS banners, followed by 34 deterministic ballistic white iOS notification tiles erupting upward in a 3D tumbling geyser with floor pile-up.
+   - *(Compliance reminder: Use Feishu / DingTalk / Sheet / Mail icons and copy; avoid putting `微信` text on screen to stay 100% clean under Douyin OCR audits.)*
+3. **【Z嗯】 Golden 3-Second Spatial Grammar + Single Focal Point Discipline**:
+   - Drive attention in the first `0–7s` through crisp spatial state changes mapped clause-by-clause to speech (NOT frantic unrelated cuts):
+     1. **Suspense Slow Zoom (`1.00× → 1.13×`)** + 4-frame flash-in (`闪现`) flanking `Songti SC` headline;
+     2. **Plane Collapse (`scale ~0.62`, white-bordered rounded card on dark architectural grid)** + popping negative-space stickers (`99+`, `7小时?!`);
+     3. **Literal Visual Climax** (pure-code 3D HUD + `"嘟嘟嘟"` cascade + golden sweep);
+     4. **Full-Bleed Hero Return** (`摸鱼神技` + flash-in `先点赞 / 再收藏`).
+   - Keep **ONLY ONE visual focus per frame**; use snappy `3–5` frame flash-in entrances instead of sluggish 20-frame fades.
+4. **Swiss-Grid Asymmetric Left-Rail Layout + Pop-Out Magnified Spotlight Loupe (`1.32×–1.65×`)**:
+   - **Never over-chop real software proofs**: Reserve the `≤ 3.5s` cap for dull static screens. When viewers actually need to read a prompt, AI reply, or multi-column Excel table, hold a smooth **`1.0×–1.45×` readable pace** so viewers absorb the payoff effortlessly.
+   - **Zero-overlap 16:9 Swiss-grid stage**: Mount the 0-stretch screen window at `left: 344, top: 44, width: 1528, height: 860` and stack the step/telemetry badge in the left obsidian rail (`left: 44, top: 44, width: 276`) directly above `pip_circle` (`left: 44, top: 752`) — yielding guaranteed zero collision with `pip_circle`, bottom captions (`y >= 980`), and app toolbars.
+   - **Pop-Out Magnified Spotlight (Superior to Flat 1.0× Dim-Mask)**: Dim the base screen to `32%` (`rgba(6,8,14,0.68)`), and render an independent clamped magnified cutout window (`cardW = pw * z`, `cardH = ph * z`, inner `<OffthreadVideo>` sized `stageW * z × stageH * z` centered on `(cx, cy)`) that pops smoothly from **`1.0× → 1.32×..1.65×`** with deep 3D shadow and animated dashed border!
+   - **Mandatory 10% Coordinate-Grid Measurement**: Before hardcoding any Spotlight `(x%, y%, w%, h%)`, render a quick 10% yellow coordinate grid over the exact `1528×860` contained frames and inspect via subagent so every dashed box hugs its target with zero clipping!
+5. **Presenter Framing Clearance Invariants**:
+   - Top hairline capsule on dark-studio fullscreen shots: `top: 14, padding: "6px 20px"` (clears hair crown cleanly).
+   - Floating 3-step pills during presenter return: `bottom: 208` (floats over dark chest/sweater, keeping both desk hands 100% unobstructed).
