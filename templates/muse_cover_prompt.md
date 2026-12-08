@@ -61,6 +61,12 @@ Clean composition, zero garbled characters, zero watermark, sharp print-ready gr
 - `{{BOTTOM_TAG_1}}`: `保姆级0基础`
 - `{{BOTTOM_TAG_2}}`: `避坑全攻略`
 
+## Proven Suspense Headline Formula (EP.06 & EP.07 Verified — NEVER Spoil the Punchline!)
+Never put the final payoff/dollar number in the big top headline (e.g. avoid "一张户型图赚三千" — zero curiosity!). Use **Reverse-Psychology Warning + Trailing Ellipsis Suspense** on top, and place concrete proof hooks in the 3 left green-check pills:
+- **EP.06 (3:4 3-line)**: `强烈不建议你用` / `WorkBuddy!` / `我怕你受不了...`
+- **EP.07 (3:4 3-line)**: `装了WorkBuddy` / `第一件事先装它!` / `不然积分全白烧...`
+- **EP.07 (4:3 2-line)**: `装了WorkBuddy先装它!` / `不然积分全白烧...`
+
 ## Mandatory Post-Generation QA Checklist
 1. Generate 2 candidates and download both PNGs.
 2. Inspect every PNG via `read_file` and check **every single Chinese stroke** (title, 3 pills, folder badge, starburst, bottom tags).

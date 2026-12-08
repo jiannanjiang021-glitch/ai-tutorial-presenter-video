@@ -251,6 +251,20 @@ def main():
     ap.add_argument("--remotion-dir", type=Path, default=None, help="Optional Remotion project root to sync public/master_audio.wav & src/timeline.json")
     ap.add_argument("--pronunciation-json", type=Path, default=None, help="Optional extra JSON dict of polyphone overrides")
     ap.add_argument("--max-caption-chars", type=int, default=19, help="Max Chinese chars per subtitle chunk (default: 19)")
+    ap.add_argument(
+        "--bgm",
+        type=str,
+        default="default",
+        help="BGM wav/mp3 path, 'default' (uses skill assets/default_bgm_48k.wav if present), or 'synth' (legacy dual synth)",
+    )
+    ap.add_argument("--bgm-gain", type=float, default=0.58, help="BGM base gain before sidechain ducking (default: 0.58)")
+    ap.add_argument(
+        "--pause-after",
+        action="append",
+        default=[],
+        help="Insert dramatic silence + BGM dip after an act id, format: <act_id>:<seconds> (repeatable)",
+    )
+    ap.add_argument("--outro-tail", type=float, default=2.2, help="Clean BGM fade-out tail seconds for CircleFollowOutro (default: 2.2)")
     args = ap.parse_args()
 
     global np, butter, sosfilt
@@ -321,6 +335,13 @@ def main():
     rec_map = {(a, l): w for a, l, _, w in line_records}
     hook_end = 0.0
 
+    pause_map = {}
+    for spec in args.pause_after or []:
+        if ":" in spec:
+            aid, sec_s = spec.split(":", 1)
+            pause_map[aid.strip()] = float(sec_s)
+
+    dip_windows = []
     for a_idx, act in enumerate(sb["acts"]):
         mood = act.get("mood", "calm")
         line_gap = float(vc.get("hook_line_gap", 0.22)) if mood == "hook" else float(vc.get("calm_line_gap", 0.34))
@@ -353,7 +374,11 @@ def main():
             a_lines.append({"index": l_idx, "text": text, "start": round(l_start, 3), "end": round(l_end, 3)})
             cursor = l_end + (line_gap if l_idx < len(act["lines"]) - 1 else 0.0)
 
-        a_end = cursor + (act_gap if a_idx < len(sb["acts"]) - 1 else 1.15)
+        extra_pause = pause_map.get(act["id"], 0.0)
+        tail_gap = act_gap if a_idx < len(sb["acts"]) - 1 else float(args.outro_tail)
+        a_end = cursor + tail_gap + extra_pause
+        if extra_pause > 0:
+            dip_windows.append((max(0.0, a_start - 0.05), a_end))
         if mood == "hook":
             hook_end = a_end
         act_timelines.append({
@@ -381,7 +406,46 @@ def main():
     master_path = args.out_dir / "master_audio.wav"
 
     write_wav_stereo(vo_path, np.stack([vo_mono, vo_mono], axis=1))
-    write_wav_stereo(bgm_path, synthesize_dual_bgm(total_duration, hook_end))
+
+    # Resolve BGM source: real external WAV/MP3 (default: skill assets/default_bgm_48k.wav) or legacy synth
+    default_bgm_file = Path(__file__).resolve().parent.parent / "assets" / "default_bgm_48k.wav"
+    bgm_src = None
+    if args.bgm == "default" and default_bgm_file.exists():
+        bgm_src = default_bgm_file
+    elif args.bgm not in ("default", "synth"):
+        cand = Path(args.bgm).expanduser()
+        if cand.exists():
+            bgm_src = cand
+
+    if bgm_src is not None:
+        tmp_bgm = args.out_dir / "_bgm_norm_48k.wav"
+        run_cmd(["ffmpeg", "-y", "-v", "error", "-i", str(bgm_src), "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(tmp_bgm)])
+        with wave.open(str(tmp_bgm), "rb") as wf:
+            raw_b = wf.readframes(wf.getnframes())
+        bgm_arr = np.frombuffer(raw_b, dtype=np.int16).astype(np.float32).reshape(-1, 2) / 32768.0
+        reps = int(math.ceil(n_total / max(1, len(bgm_arr))))
+        bgm_stereo = np.tile(bgm_arr, (reps, 1))[:n_total].copy()
+        print(f"🎵 Using external BGM: {bgm_src}")
+    else:
+        bgm_stereo = synthesize_dual_bgm(total_duration, hook_end)
+        print("🎵 Using built-in synthesized BGM")
+
+    # Apply dramatic BGM dips (for rhetorical pauses) + smooth intro/outro fades
+    env = np.ones(n_total, dtype=np.float32)
+    for ds, de in dip_windows:
+        s_i = int(round(ds * SR))
+        e_i = min(n_total, int(round(de * SR)))
+        fl = int(0.05 * SR)
+        if e_i > s_i + 2 * fl:
+            env[s_i : s_i + fl] = np.linspace(1.0, 0.06, fl)
+            env[s_i + fl : e_i - fl] = 0.06
+            env[e_i - fl : e_i] = np.linspace(0.06, 1.0, fl)
+    intro_n = min(n_total, int(0.15 * SR))
+    env[:intro_n] *= np.linspace(0.25, 1.0, intro_n)
+    outro_n = min(n_total, int(min(3.0, max(1.2, args.outro_tail + 0.6)) * SR))
+    env[-outro_n:] *= np.linspace(1.0, 0.0, outro_n)
+    write_wav_stereo(bgm_path, bgm_stereo * env[:, None])
+
     sfx = np.zeros((n_total, 2), dtype=np.float32)
     for at in act_timelines:
         if at.get("sfx"):
@@ -394,8 +458,8 @@ def main():
         "-filter_complex",
         (
             "[0:a]asplit=2[vo_main][vo_sc];"
-            "[1:a]volume=0.72[bgm_lvl];"
-            "[bgm_lvl][vo_sc]sidechaincompress=threshold=0.02:ratio=7:attack=12:release=240:makeup=1[bgm_ducked];"
+            f"[1:a]volume={args.bgm_gain:.3f}[bgm_lvl];"
+            "[bgm_lvl][vo_sc]sidechaincompress=threshold=0.02:ratio=6:attack=12:release=240:makeup=1[bgm_ducked];"
             "[vo_main]volume=1.22[vo_boost];"
             "[2:a]volume=0.88[sfx_lvl];"
             "[vo_boost][bgm_ducked][sfx_lvl]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.95[out]"

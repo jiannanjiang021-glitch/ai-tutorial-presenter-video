@@ -50,12 +50,15 @@ which ffmpeg ffprobe pnpm uv cua-driver
 > 2. **零引流词红线（ASR 语音 + OCR 画面 + 封面同审）**：**严禁**出现 `评论区留言/扣1 + 免费领/免费发/不收费/直接带走`、`加V/私信发你/微信` 等词组合！把 `发微信打字` 改为 `手机打字聊天`。
 > 3. **高收藏合规替代**：把福利段改为 **「暂停截屏速查卡」**（`"怕记不住直接暂停截屏存下来"`），互动改为纯讨论提问（`"评论区说说你最头疼哪种表格"`）；长图文清单请直接发公开图文作品放合集/主页置顶。
 
-### 阶段 0：风格基因路由与参考片拆解（开拍前必做！）
+### 阶段 0：风格基因路由与「学骨不抄皮」铁律（开拍前必做！）
 本 Skill 采用 **「中立工程底座 + 可生长的审美基因库（`references/style-vault/`）」** 解耦架构，避免所有视频长成同一个模板：
-1. **选择本次视频感觉（三选一）**：
-   - **先扫候选灵感收件箱**：检查 `references/style-vault/_inbox/` 是否有「抖音CLI运营管家」近期从用户抖音收藏自动拆解的新灵感卡，若有则主动列出前 2–3 条供用户挑选；实战验收满意后再转正到正式 `style-vault/`；
-   - **调用现役风格卡**：从 [style-vault/README.md](./references/style-vault/README.md) 挑选已实战验证的风格卡（如 `zen-viral-office` / `quiet-luxury-tech` / `warm-editorial-story`）；
-   - **现拆参考片或跨卡混搭**：按 **2fps 抽取前 12 秒 + 1fps 抽全片** 交由只读子代理拆解，自由组合「出镜 × 皮肤 × 证据 B-roll × 封面」。
+1. **对标复刻铁律——「学骨不抄皮」**：
+   - 借鉴高赞爆款时，**只复刻其核心骨架（钩子逻辑、短句信息密度、反问停顿与痛点闭环）**，**绝不照搬廉价简笔画/低质 PPT 画风**把自家炫酷高定视觉改没！
+   - 必须结合原片评论区前排真实痛点，主动补齐至少 **1 个降维超车点**（例如国内网络免折腾配置、真实软件证据或一键配置卡）。
+2. **选择本次视觉风格（不局限在单一模板，鼓励使用真 3D / Motion Blur 升维）**：
+   - **先扫候选灵感收件箱**：检查 `references/style-vault/_inbox/` 是否有运营管家自动 `handoff` 入箱的新拆解卡；
+   - **现役高定风格卡**：`obsidian-kinetic-cinema`（曜石黑 3D 空间动效 × 2s 开场 + 左下圆框常驻，**当前主力推荐**）、`zen-viral-office`（【Z嗯】空间剪辑 + 纯代码消息爆炸）、`quiet-luxury-tech`（高定暗调衬线）、`warm-editorial-story`（暖纸杂志风）；
+   - **3D 电影级增强**：支持在 Remotion 中直接启用 `three` / `@remotion/three` / `@remotion/motion-blur` 实现真实 3D 镜头穿梭、物理运动模糊与高定材质渲染。
 ```bash
 ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:v 1 -q:v 2 ref_opening_12s_2fps.jpg
 ```
@@ -73,15 +76,20 @@ ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:
 2. **开拍前防题材重合 + 编写口语完整句 `storyboard.json`**（模板：[storyboard.example.json](./templates/storyboard.example.json)）：
    - **题材防重合**：开拍前先核对 `PROJECT_MEMORY.md`，相邻集数严禁复用同类表格/演示题材（例如上集用销售业绩表，下集改用五部门工作进度/卡点日报）。
    - **参考干声原速体检（防双重猛降速）**：零样本克隆会 1:1 复刻参考干声语速！若参考干声原速高达 `~6.0 字/秒`，**切勿既把参考音降到 `0.84×` 又叠 `calm_tempo: 0.91`**（累计 `0.76×` 会拖沓）；实测爆款甜点为参考音轻降 **`0.94×`** + `hook_tempo: 1.04 / calm_tempo: 0.99` + 紧停顿 `hook_line_gap: 0.14 / calm_line_gap: 0.18`。
-   - **完整句防断句歧义与口语承接铁律**：每条 `lines` 必须是**语义完整的独立句**（句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**）；每句 `18–32` 字口语顺装大白话，段落间必须有自然承接过渡（绝不跳戏或一句塞满三个操作），含英文/昵称人设名（如 `yoyo学姐`）通过 `--pronunciation-json` 映射自然读音（`{"yoyo": "悠悠"}`）而字幕保留原样，序号用 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`）。
-3. 运行增量声音克隆与广播级混音脚本：
+   - **完整句防断句歧义与口语承接铁律**：每条 `lines` 必须是**语义完整的独立句**（句号/问号/感叹号自然收尾，**绝不在逗号、顿号、冒号后跨行硬劈成两次独立 TTS**）；高能快节奏爆款控制在 `8–22` 字短句顿挫有力、绝不 30 字以上长句黏糊，含英文/昵称人设名（如 `yoyo学姐`）通过 `--pronunciation-json` 映射自然读音（`{"yoyo": "悠悠"}`）而字幕保留原样，序号用 **`第一，…… / 第二，……`**（禁 `一设/二绑/三配完`）。
+   - **默认 BGM 锚点**：优先使用已提取的共享高质感 BGM 母带 `~/.gemini/config/skills/ai-tutorial-presenter-video/assets/default_bgm_48k.wav`（`103.4 BPM`，`169.93s`），贴合人声侧链闪避至 `-15dB` 左右。
+3. 运行增量声音克隆与广播级混音脚本（原生支持 `--bgm default` 自动调用共享新抖音 BGM `assets/default_bgm_48k.wav` 及 `--pause-after <act_id>:<sec>` 反问急停空拍）：
    ```bash
    uv run --with mlx-audio --with scipy --with numpy \
      python3 scripts/build_audio_tts.py \
        --storyboard ./storyboard.json \
+       --pronunciation-json ./pronunciation.json \
+       --bgm default \
+       --pause-after act4_why_pause:0.32 \
        --out-dir ./build \
        --remotion-dir ./remotion-course
    ```
+   - **音频先听与节奏体检闸口（Audio Gate — 跑 Vidu 前必检！）**：音频合成完立刻核对 `timeline.json` 总时长与逐句字速（爆款快节奏控在 `45–52s`、每句 `8–22` 字、实测语速 `4.6–5.2 字/秒`）；若某句偏拖或气口不对，直接改文案 2 秒增量重跑，**节奏 100% 爽利后再调 Vidu 避免浪费积分！**
 4. **必守配音与字幕规范**（已内置于 [build_audio_tts.py](./scripts/build_audio_tts.py)）：
    - 字幕显示文字保持准确，多音字仅在 `TTS_PRONUNCIATION_MAP` 中映射给语音输入（如 `交差→交钗`、`一行代码→一航代码`、`重做→虫做`）。
    - 自动剔除中文与英文/数字间的空格（`"学 AI 要"` → `"学AI要"`），防止 Qwen3-TTS 句中异常停顿。
@@ -118,8 +126,9 @@ ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:
 ### 阶段 4：全片口型同步数字人生成（Vidu `vidu-s2` 离线数字人）
 高速一次成片（90–145 秒连续 720p 视频仅需 2.5–3.5 分钟，约 1 积分/秒，无循环接缝；完整 API 说明见 [digital-human-providers.md](./references/digital-human-providers.md)）：
 
-1. 对齐 `timeline.json` 关键情绪节点编写 **稀疏 3–4 节点反重复 `vidu_timeline.json`**（模板：[vidu_timeline.example.json](./templates/vidu_timeline.example.json)）：
-   - **防重复与防吞手核心铁律**：**绝对禁止**拉长单个 `time_range`（>5 秒）或把整条视频填满动作；**严禁对桌面双手定妆照下发 `"one open hand"` 单手高举指令**（易导致另一只手被吞进袖口）。保持 **80–90% 时间留白**，仅在 3–4 个高潮点放 **3 秒对称轻摊手 / 温和点头 / 结尾挥手** 短动作，并对每个动作时间点抽帧验手。
+1. 对齐 `timeline.json` 关键情绪节点编写 **4 组高表现力情节动作 `vidu_timeline.json`**（模板：[vidu_timeline.example.json](./templates/vidu_timeline.example.json)）：
+   - **告别呆板站桩 + 防吞手铁律**：不要只给 3 个微弱动作导致数字人木讷！按口播情节设计 **4 组自然递进手势**（① 开场前倾+对称抬手点题、② 反问歪头挑眉+双掌轻摊、③ 金句自信展掌+肯定点头、④ 片尾微笑点头+胸前温暖告别手势），严格使用 **整数秒区间 `[s, e]`**（如 `[0, 3]`），**严禁对桌面双手定妆照下发单手高举过头指令**（防吞手），生成后必抽 6 帧验手。
+   - **2.0s 开场 + 左下圆框常驻出镜节奏**：全屏真人开场严格控制在 **`2.0s`**，随后立即通过 `PresenterLayer` 丝滑缩进固定左下角圆框（`pip_circle`，`left: 44, top: 752, size: 276`）全程陪伴，避免同屏出现重复真人窗口；主舞台动效全部避开左下安全区（`x ∈ [0, 340], y ∈ [720, 1080]`）。
 2. 运行 [vidu_avatar_generate.py](./scripts/vidu_avatar_generate.py)：
    ```bash
    export VIDU_API_KEY="vda_..." # 或一次性存入 ~/.config/vidu/api_key
@@ -146,10 +155,10 @@ ffmpeg -y -v error -t 12 -i <ref.mp4> -vf "fps=2,scale=360:-1,tile=6x4" -frames:
 - [MessageExplosionOverlay.tsx](./templates/remotion-kit/MessageExplosionOverlay.tsx)：**纯代码消息爆炸与通知喷泉组件** —— 3D 透视深色玻璃来电/飞书悬浮窗 + `@杭州沐林` 同款加速 `嘟嘟嘟` 白底气泡铺屏 + 金光扫描线清屏 + `@思宇同学` 同款 iOS 白色通知条抛物线物理喷泉（内联矢量 SVG 图标、0 错字、0 积分、无 `backdropFilter` 闪跳）。
 
 设计准则（详见 [visual-craft-and-choreography.md](./references/visual-craft-and-choreography.md)）：
-1. **【Z嗯】黄金三秒空间变化 + 严禁抽象玄幻隐喻 B-roll**：
-   - 开场前 6 秒按口播子句制造清晰空间变化（**悬疑慢推镜放大 → 暗网格白边缩框平面坍缩 + 贴纸 → 纯代码 3D 消息炸屏 + 金光清屏 → 全屏爆发回切**），每帧严格**唯一视觉焦点**，入场用 `3–5` 帧干脆「闪现」；
-   - **字面秒懂铁律**：办公/软件实操视频**严禁塞入脱离语境的抽象 3D 玻璃/激光/科幻隐喻 B-roll**（观众只会云里雾里）；消息炸屏、弹窗催表等视觉爆点一律用纯代码组件（`MessageExplosionOverlay.tsx`）或 `ego-browser` 真实动效成品，0.2 秒看懂；
-   - **核心实操可读性优先**：仅静态无聊白屏限时 `≤ 3.5s` 快闪；需要看清对话/表格的核心真机步骤保持 **`1.0×–1.45×` 舒缓可读**，绝不 `2.7×` 瞎快放或切碎成 14 刀。
+1. **【Z嗯】黄金开场「人 ↔ 动效」高频交替 + 严禁抽象玄幻隐喻 B-roll（EP.06 复盘固化）**：
+   - **严禁开场纯真人连续站桩过久**：单次纯真人镜头严格控在 **`≤ 2.5–3.5s`**！开场前 10 秒必须按子句编排 **「真人出镜 (1.5–2.5s) ↔ 炫酷动效/高能成品视觉冲击 (1.5–2.5s)」乒乓交替快切**（融合推镜、平面坍缩、动效卡片、3D 消息/成品爆切），确保前 3 秒视觉炫酷度与切换密度拉满，每帧仍守**唯一视觉焦点**、入场用 `3–5` 帧干脆「闪现」；
+   - **字面秒懂铁律**：办公/软件实操视频**严禁塞入脱离语境的抽象 3D 玻璃/激光/科幻隐喻 B-roll**（观众只会云里雾里）；消息炸屏、弹窗催表、数据卡片等视觉爆点一律用纯代码动效组件（`MessageExplosionOverlay.tsx` / 交互动效舞台）或 `ego-browser` 真实动效成品，0.2 秒看懂；
+   - **多张样板/成果图禁止逐张轮播 → 强制「一屏多图动效切入」**：展示 4–10 张效果图/成品图/界面样本时，**严禁一张接一张全屏慢切拖沓轮播**；改用**单屏多图动效聚合展示**（Bento 不对称拼贴网格按节拍飞入、卡片扇形展开、或 3D 瀑布流/矩阵一屏铺开，仅在口播点名某 1–2 个细节时从网格中原位弹出聚焦）；需要看清文字/表格的核心真机步骤仍保持 **`1.0×–1.45×` 舒缓可读**。
 2. **立体弹出放大聚光框（Pop-Out Spotlight）+ 瑞士网格四零遮挡**：
    - 录屏采用 **瑞士网格非对称左轨布局**（右侧 `left: 344, top: 44, width: 1528, height: 860` 0 拉伸 16:9 录屏窗 + 左侧 `left: 44` 深色眉标轨与左下 `pip_circle` 上下对齐），彻底杜绝录屏、圆框、角标与底部字幕互相遮挡；
    - 突出具体对话气泡/错误标红/按钮时，**底层压暗至 `32%`，框内高清画面原位弹性立体跃出放大（`1.32×–1.65×`）** + 动态滚动虚线描边 + 贴边大字提示胶囊（**务必先出 10% 网格坐标图实测 `(x%, y%, w%, h%)`**，再抽静帧核验零裁切）；

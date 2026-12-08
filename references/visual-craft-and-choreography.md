@@ -131,3 +131,23 @@ Hard-won creative & engineering upgrades distilled from EP.05 (v1 → v4) real-v
 5. **Presenter Framing Clearance Invariants**:
    - Top hairline capsule on dark-studio fullscreen shots: `top: 14, padding: "6px 20px"` (clears hair crown cleanly).
    - Floating 3-step pills during presenter return: `bottom: 208` (floats over dark chest/sweater, keeping both desk hands 100% unobstructed).
+
+---
+
+## 10. EP.06 Post-Mortem — High-Impact Opening Alternation & Single-Screen Multi-Image Bento Motion Showcases
+
+Distilled from real-viewer review of EP.06 (MANDATORY starting EP.07+):
+
+1. **Opening Hook MUST Alternate `Presenter ↔ High-Impact Motion Graphics` (NEVER Hold Static Talking-Head > 3.5s!)**:
+   - **Anti-pattern (EP.06)**: Keeping the fullscreen presenter talking for 7–10s straight before the first kinetic visual drop makes the opening feel sluggish and visually plain, even with dry-voice suspense.
+   - **Iron Law**: Cap every uninterrupted opening presenter shot at **`≤ 2.5–3.5s`**. Choreograph the first 10 seconds as a crisp **ping-pong alternation** between live presenter and punchy kinetic visuals:
+     - `0.0–2.2s`: Fullscreen presenter fires hook + bold kinetic typography punch;
+     - `2.2–4.5s`: **Full-frame kinetic motion cut** (flash-reveal of the hero result / animated Bento teaser / 3D kinetic typography / interactive UI card impact — literal and unmistakable in 0.2s);
+     - `4.5–6.8s`: Quick presenter cut-back to deliver the twist/payoff line;
+     - `6.8s+`: Transition into crisp motion/product stage (`pip_circle` or full-bleed motion).
+2. **Multi-Sample / Gallery Showcases MUST Use Single-Screen Motion Cut-Ins (NEVER Draggy Sequential Slideshows!)**:
+   - **Anti-pattern (EP.06)**: Showing 6–10 interior renders or sample outputs one-by-one full-screen in a linear slideshow drags the pacing and causes mid-video drop-off.
+   - **Iron Law**: Whenever showcasing `4–10` related images, renders, UI screens, or portfolio samples, assemble them **within a single screen via dynamic motion choreography**:
+     - **Staggered Bento Grid Fly-In**: 4–8 tiles snap into a clean asymmetric editorial grid (`3–5` frame staggered spring/clamped slide-ins synced to voice beats) so the entire batch hits the viewer at once with massive perceived value;
+     - **3D Fan / Card Deck Spread or Multi-Track Ribbon**: Cards fan out or glide in opposing horizontal/vertical tracks within one unified canvas;
+     - **In-Place Spotlight Pop**: Only zoom/expand `1–2` specific hero tiles from the grid when the voiceover explicitly calls out a concrete detail (e.g., an exact room or UI feature), then snap straight into the next beat — cutting showcase drag by 50–65% while looking 2× more cinematic.
